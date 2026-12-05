@@ -592,6 +592,8 @@ section{padding:72px 0}
   .final .tels a small{font-size:11px}
   .final .tels a b{font-size:15px}
 }
+
+.dd-empty .dd-soon{display:table;margin:12px auto 0;font-size:13px;font-weight:700;color:var(--muted);border:1px dashed #B9B3A3;border-radius:999px;padding:4px 12px}
 </style>
 </head>
 <body>
@@ -875,7 +877,7 @@ var EXAMS=[
     if(diff===0)return{t:"D-DAY",c:"soon",n:0,date:ds};
     return{t:"D-"+diff,c:diff<=7?"soon":"",n:diff,date:ds};
   }
-  if(!EXAMS.some(function(e){return e.start})){box.innerHTML='<div class="dd-empty">2학기 기말고사 일정이 확정되면 학교별로 여기에 표시합니다.<a href="https://claude.ai/artifact/K9BfLiQBNRzXUhpMfUkRtS">그동안 우리 학교 출제 경향 보기 →</a></div>';}else EXAMS.map(function(e){return{e:e,i:info(e)}}).sort(function(a,b){return a.i.n-b.i.n}).forEach(function(x){
+  if(!EXAMS.some(function(e){return e.start})){box.innerHTML='<div class="dd-empty">2학기 기말고사 일정이 확정되면 학교별로 여기에 표시합니다.<span class="dd-soon">우리 학교 출제 경향 분석 · 준비 중</span></div>';}else EXAMS.map(function(e){return{e:e,i:info(e)}}).sort(function(a,b){return a.i.n-b.i.n}).forEach(function(x){
     var c=document.createElement('div');c.className='card';
     c.innerHTML='<small>'+x.e.grade+' · 2학기 기말</small><b>'+x.e.name+'</b><div class="d '+x.i.c+'">'+x.i.t+'</div><div class="date">'+x.i.date+'</div>';
     box.appendChild(c);

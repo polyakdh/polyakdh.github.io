@@ -67,6 +67,12 @@ h1{font-size:22px;font-weight:800;color:var(--navy);position:relative}
 @keyframes l-glow{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
 .l-goal{animation:l-goal 2.6s ease-in-out infinite}
 @keyframes l-goal{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.4;transform:scale(1.35)}}
+.link.insta{align-items:flex-start}
+.ig{display:flex;gap:6px;margin-top:8px}
+.ig a{flex:1;text-align:center;font-size:13px;font-weight:800;color:var(--navy);background:var(--pearl,#FBFAF6);border:1px solid var(--gold-line);border-radius:999px;padding:6px 0;text-decoration:none}
+.ig a:hover{background:var(--navy);color:#fff}
+.ig.kk a{background:#FEE500;border-color:#FEE500;color:#191919}
+.ig.kk a:hover{filter:brightness(.95);background:#FEE500;color:#191919}
 </style>
 </head>
 <body>
@@ -98,7 +104,7 @@ h1{font-size:22px;font-weight:800;color:var(--navy);position:relative}
 
   <div class="group">
     <div class="gh">우리 아이 상담 받고 싶어요</div>
-    <a class="link main" data-key="kakao"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="tx"><b>카카오톡 상담</b><small>폴리아 공식 채널로 편하게 문의</small></span></a>
+    <div class="link main insta"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="tx"><b>카카오톡 상담</b><small>지점 채널로 편하게 문의</small><span class="ig kk"><a href="https://pf.kakao.com/_uGPYn" target="_blank" rel="noopener">월성 중·고등</a><a href="https://pf.kakao.com/_wEWYn" target="_blank" rel="noopener">침산</a><a href="https://pf.kakao.com/_xcjcYn" target="_blank" rel="noopener">대천</a></span></span></div>
     <div class="tels"><a class="tel" href="tel:0537816599"><small>월성 고등관</small><b>053-781-6599</b></a><a class="tel" href="tel:0537816599"><small>월성 중등관</small><b>053-781-6599</b></a><a class="tel" href="tel:0536446599"><small>월성 초등관</small><b>053-644-6599</b></a><a class="tel" href="tel:0533576599"><small>침산점</small><b>053-357-6599</b></a><a class="tel" href="tel:0533516599"><small>침산 고등영재관</small><b>053-351-6599</b></a><a class="tel" href="tel:0536436599"><small>대천점</small><b>053-643-6599</b></a></div>
     <a class="link" data-key="apply"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="tx"><b>온라인 입학테스트 신청</b><small>이름 · 학년 · 연락처만 남겨 주세요</small></span></a>
     <a class="link" href="/#admission"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span><span class="tx"><b>입학테스트 안내</b><small>상담 → 테스트 → 진단 리포트</small></span><span class="ar">→</span></a>
@@ -109,7 +115,7 @@ h1{font-size:22px;font-weight:800;color:var(--navy);position:relative}
     <a class="link" href="/"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg></span><span class="tx"><b>폴리아 홈페이지</b><small>교육 철학 · 관리 시스템 · 지점 안내</small></span><span class="ar">→</span></a>
     <a class="link" data-key="analysis"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></span><span class="tx"><b>우리 학교 수학, 어떻게 나왔을까</b><small>학교별 시험 난이도 · 단원 · 서술형</small></span></a>
     <a class="link" data-key="blog"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><span class="tx"><b>폴리아 블로그</b><small>수업 이야기 · 시험 분석 · 학원 소식</small></span></a>
-    <a class="link" data-key="instagram"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg></span><span class="tx"><b>폴리아 인스타그램</b><small>카드뉴스 · 수업 현장</small></span></a>
+    <div class="link insta"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg></span><span class="tx"><b>폴리아 인스타그램</b><small>지점별 소식 · 수업 · 이벤트</small><span class="ig"><a href="https://www.instagram.com/polya_edu/" target="_blank" rel="noopener">월성</a><a href="https://www.instagram.com/polya.c.s/" target="_blank" rel="noopener">침산</a><a href="https://www.instagram.com/polya_d.c/" target="_blank" rel="noopener">대천</a></span></span></div>
     <a class="link" href="/#branches"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="tx"><b>지점 안내 · 오시는 길</b><small>월성 · 침산 · 대천 6개 학원</small></span><span class="ar">→</span></a>
   </div>
 
@@ -128,19 +134,18 @@ h1{font-size:22px;font-weight:800;color:var(--navy);position:relative}
 /* 주소가 생기면 여기에만 넣으면 됩니다. 비어 있으면 "준비 중"으로 표시됩니다. */
 var LINKS={
   apply:"",      // 온라인 입학테스트 신청 (네이버 폼 주소)
-  kakao:"",      // 카카오톡 채널 주소 (예: https://pf.kakao.com/_xxxx)
-  blog:"",       // 네이버 블로그 주소
-  instagram:"",  // 인스타그램 주소
+  // 카카오톡 상담: 월성(중·고등) _uGPYn · 침산 _wEWYn · 대천 _xcjcYn — 위 버튼에 직접 연결됨
+  blog:"https://m.blog.naver.com/polya_edu",  // 폴리아 전체 공용 블로그
   timetable:"",  // 월별 시간표 (블로그 글 주소 등)
   exam:"",       // 내신 대비 안내
   seminar:"",    // 설명회 · 특강 안내
-  analysis:""    // 우리 학교 수학 분석 페이지 (검토 후 주소 넣기: https://claude.ai/artifact/K9BfLiQBNRzXUhpMfUkRtS)
+  analysis:"/analysis/"    // 학교별 출제 분석 페이지
 };
 (function(){
   var t=document.getElementById('toast'),tm;
   document.querySelectorAll('[data-key]').forEach(function(a){
     var u=LINKS[a.dataset.key];
-    if(u){a.href=u;a.insertAdjacentHTML('beforeend','<span class="ar">→</span>');}
+    if(u){a.href=u;if(/^https?:/.test(u)){a.target='_blank';a.rel='noopener'}a.insertAdjacentHTML('beforeend','<span class="ar">→</span>');}
     else{
       a.classList.add('off');a.insertAdjacentHTML('beforeend','<span class="soon">준비 중</span>');
       a.addEventListener('click',function(e){e.preventDefault();t.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('on')},1800);});

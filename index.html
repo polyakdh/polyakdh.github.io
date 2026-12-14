@@ -444,13 +444,16 @@ footer{background:var(--pearl);border-top:1px solid var(--gold-line)}
 .hd-link:hover{background:var(--gold);color:#fff}
 .link-band{margin-top:20px;display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;background:var(--navy);color:#fff;border-radius:18px;padding:22px 28px;position:relative;overflow:hidden;border-bottom:4px solid var(--gold);transition:transform .2s}
 .link-band:hover{transform:translateY(-2px)}
-.link-band::after{content:"POLYA";position:absolute;right:220px;top:-18px;font-family:"Playfair Display",serif;font-size:96px;font-weight:700;color:rgba(201,162,39,.08);pointer-events:none}
+.link-band::after{content:"POLYA";position:absolute;right:220px;top:50%;transform:translateY(-50%);font-family:"Playfair Display",serif;font-size:84px;line-height:1;font-weight:700;color:rgba(255,255,255,.09);pointer-events:none}
 .lb-ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(201,162,39,.18);color:var(--gold);box-shadow:0 0 0 6px rgba(201,162,39,.08)}
 .lb-tx small{display:block;font-size:11px;letter-spacing:.24em;font-weight:700;color:var(--gold)}
 .lb-tx b{display:block;font-size:20px;line-height:28px;margin-top:2px}
 .lb-tx em{display:block;font-style:normal;font-size:13px;opacity:.75}
-.lb-go{background:var(--gold);color:var(--navy);font-weight:800;font-size:15px;padding:12px 22px;border-radius:999px;white-space:nowrap;position:relative;z-index:1}
-.float a.fl-link{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.lb-go{background:linear-gradient(180deg,#FFFDF7 0%,#EFE6D2 100%);color:#1C2C5D;box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 1px 0 #fff;font-weight:800;font-size:15px;padding:12px 22px;border-radius:999px;white-space:nowrap;position:relative;z-index:1}
+.float a.fl-link{background:linear-gradient(180deg,#5B9FE6,#2F6FD0);border-color:#2F6FD0;color:#fff;box-shadow:0 6px 14px rgba(47,111,208,.35)}
+.float a.fl-link:hover{background:linear-gradient(180deg,#4A90D9,#1F5CB8)}
+.float a.fl-link .m{font-size:12px;font-weight:800;line-height:13px}.float a.fl-link .s{font-style:normal;font-size:8.5px;font-weight:700;line-height:10px;opacity:.85}
+@media(max-width:760px){.float a.fl-link .ico{display:none}.float a.fl-link .m{font-size:11.5px}}
 @media (max-width:860px){
  .link-band{grid-template-columns:auto 1fr;padding:18px;gap:14px}
  .lb-tx b{font-size:16px;line-height:23px}
@@ -703,6 +706,16 @@ body.winter .w-badge{display:inline-flex!important}
 .qi-ig .igc a{flex:1;text-align:center;font-size:12px;font-weight:800;color:var(--navy);border:1px solid var(--gold-line);border-radius:999px;padding:4px 0;text-decoration:none;background:#fff}
 .qi-ig .igc a:hover{background:var(--navy);color:#fff}
 @media (max-width:860px){.qi-ig .igc{width:100%;gap:3px}.qi-ig .igc a{font-size:11px;padding:4px 0;letter-spacing:-.02em}.qi-ig.open .ib{display:none}.qi-ig.open{justify-content:center}}
+
+/* 겨울특강 카드: 휴대폰에서 옆으로 천천히 흐르기 */
+@media (max-width:860px){
+  .wcards.marq{display:block!important;overflow:hidden!important;margin:0 -16px!important;padding:0 0 6px!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .wcards.marq .wtrack{display:flex;gap:10px;width:max-content;animation:wtick 26s linear infinite;padding-left:16px}
+  .wcards.marq .wk{flex:0 0 280px;opacity:1!important;transform:none!important}
+  .wcards.marq.hold .wtrack{animation-play-state:paused}
+}
+@keyframes wtick{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.wcards.marq .wtrack{animation:none}}
 </style>
 </head>
 <body>
@@ -957,7 +970,7 @@ body.winter .w-badge{display:inline-flex!important}
 
 <div class="float">
   <a class="call" href="#admission" title="상담 신청"><span><svg class="ico"><use href="#i-tel"/></svg>상담</span></a>
-  <a class="fl-link" href="/links/" title="학부모 바로가기"><span><svg class="ico"><use href="#i-news"/></svg>바로가기</span></a>
+  <a class="fl-link" href="/links/" title="학부모 바로가기"><span><svg class="ico"><use href="#i-news"/></svg><b class="m">학부모</b><i class="s">바로가기</i></span></a>
   <button id="toTop" title="맨 위로"><span><svg class="ico"><use href="#i-up"/></svg>TOP</span></button>
 </div>
 
@@ -1040,6 +1053,24 @@ document.querySelectorAll('.dot').forEach(function(d){d.addEventListener('click'
 (function(){var q=document.getElementById('qiIg');if(!q)return;
   function t(e){if(e.target.closest('a'))return;var o=q.classList.toggle('open');q.setAttribute('aria-expanded',o)}
   q.addEventListener('click',t);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();t(e)}});})();
+</script>
+
+<script>
+/* 휴대폰: 겨울특강 카드를 띠처럼 자동으로 옆으로 흐르게 */
+(function(){
+  var w=document.querySelector('#winter .wcards');if(!w)return;
+  var mq=window.matchMedia('(max-width:860px)'),orig=w.innerHTML,on=false;
+  function set(){
+    if(mq.matches&&!on){
+      var cards=w.innerHTML;w.innerHTML='<div class="wtrack">'+cards+cards+'</div>';
+      w.querySelectorAll('.wk').forEach(function(c,i){c.classList.add('in');if(i>=3)c.setAttribute('aria-hidden','true')});
+      w.classList.add('marq');on=true;
+    }else if(!mq.matches&&on){w.innerHTML=orig;w.classList.remove('marq');w.querySelectorAll('.wk').forEach(function(c){c.classList.add('in')});on=false;}
+  }
+  set();(mq.addEventListener?mq.addEventListener('change',set):mq.addListener(set));
+  w.addEventListener('touchstart',function(){w.classList.add('hold')},{passive:true});
+  w.addEventListener('touchend',function(){setTimeout(function(){w.classList.remove('hold')},1200)},{passive:true});
+})();
 </script>
 </body>
 </html>

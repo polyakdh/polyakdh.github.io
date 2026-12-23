@@ -1,0 +1,2 @@
+{"name":"폴리ON 판서 해설","short_name":"폴리ON","start_url":"/on/","scope":"/on/","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"any","background_color":"#0b1240","theme_color":"#0b1240","lang":"ko",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

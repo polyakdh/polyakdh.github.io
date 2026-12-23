@@ -265,7 +265,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  <div class="spdm glass hide" id="spdm"></div>
  <div class="fin hide" id="fin"><div class="finb glass"><button class="finx" id="finx">✕</button><img id="finImg" src="polly/cheer_1.webp" alt=""><video class="vid" id="finVid" data-mp4="polly/cheer.mp4" data-webm="polly/cheer.webm" muted loop playsinline style="width:150px;height:150px;margin-top:-90px"></video><h3 id="finh">해설 끝!</h3><div class="key" id="fkey"></div><div class="fb"><button class="s" id="rew">처음부터 다시</button><button class="btnP" id="nextq">다음 →</button></div></div></div>
 </div>
-<script src="engine.js"></script>
+<script src="engine.js?v=own1"></script>
 <script>(function(){var b=document.getElementById('fsb'),d=document,el=d.documentElement;if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return;b.style.display='';
 function on(){return d.fullscreenElement||d.webkitFullscreenElement}function upd(){b.textContent=on()?'⛶ 나가기':'⛶ 전체'}
 b.onclick=function(e){e.stopPropagation();try{if(on()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){b.textContent='⛶ 안 됨'})}}catch(x){b.textContent='⛶ 안 됨'}};

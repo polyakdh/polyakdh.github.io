@@ -716,6 +716,16 @@ body.winter .w-badge{display:inline-flex!important}
 }
 @keyframes wtick{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.wcards.marq .wtrack{animation:none}}
+
+/* 폴리ON 버튼 */
+.pon-btn{position:relative;display:inline-flex;align-items:center;gap:0;height:40px;padding:0 16px 0 50px;border-radius:999px;background:linear-gradient(135deg,#0801A6 0%,#2B3FD6 55%,#4A90D9 100%);color:#fff;font-weight:800;font-size:15px;letter-spacing:.01em;box-shadow:0 6px 16px rgba(8,1,166,.28);text-decoration:none;white-space:nowrap;overflow:visible;transition:transform .2s,box-shadow .2s}
+.pon-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(8,1,166,.35)}
+.pon-btn img{position:absolute;left:-4px;bottom:-2px;width:52px;height:auto;transform-origin:50% 90%;animation:ponWave 2.8s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.pon-btn b{font-size:15px}.pon-btn small{margin-left:6px;font-size:11px;font-weight:700;color:#cfe0ff}
+.pon-btn::after{content:"";position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#C9A227;box-shadow:0 0 0 2px #fff}
+@keyframes ponWave{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg)}20%{transform:rotate(6deg)}30%{transform:rotate(-4deg)}40%{transform:rotate(0)}}
+@media (max-width:860px){.pon-btn{height:34px;padding:0 12px 0 42px;font-size:13px}.pon-btn b{font-size:13px}.pon-btn small{display:none}.pon-btn img{width:44px}}
+@media (prefers-reduced-motion:reduce){.pon-btn img{animation:none}}
 </style>
 </head>
 <body>
@@ -740,7 +750,7 @@ body.winter .w-badge{display:inline-flex!important}
   <div class="wrap">
     <a class="brand" href="#top"><img src="assets/logo.png" alt="폴리아 로고"><div><b>POLYA</b><span>EDUCATION GROUP</span></div></a>
     <nav id="nav"><ul>
-      <li class="w-only"><a href="#winter">겨울특강</a></li><li><a href="/analysis/">출제 분석</a></li><li><a href="/on/">폴리ON</a></li>
+      <li class="w-only"><a href="#winter">겨울특강</a></li><li><a href="/analysis/">출제 분석</a></li>
       <li><a href="#system">폴리아</a></li>
       <li><a href="#branches">지점 안내</a></li>
       
@@ -750,6 +760,7 @@ body.winter .w-badge{display:inline-flex!important}
     <div class="head-r">
       <a class="staff-btn" href="https://claude.ai/artifact/8pHbyZ1GxocVgZPs9hLzSH" title="선생님 전용"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>선생님</a>
       <span class="head-tel"><svg class="ico"><use href="#i-tel"/></svg>침산 053-357-6599</span>
+      <a class="pon-btn" href="/on/" title="폴리ON 판서 해설"><img src="assets/polly-on-teach.webp" alt="" width="52" height="52"><b>폴리ON</b><small>판서 해설</small></a>
       <a class="btn hd-link" href="/links/">학부모 바로가기</a>
       <a class="btn btn-blue" href="#admission">상담 신청</a>
       <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기">메뉴</button>

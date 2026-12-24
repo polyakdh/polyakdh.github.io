@@ -75,6 +75,12 @@ input,select,button{font:inherit}
 .upd{font-size:12px;color:var(--muted);text-align:right;margin-top:8px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px}
 @keyframes s{to{transform:rotate(360deg)}}
+.lk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lk .st{flex:1 1 220px}.lk .st b{display:block;font-size:16px}.lk .st span{font-size:13px;color:var(--muted)}
+.lk.shut{border:2px solid var(--alert)}.lk.shut b{color:var(--alert)}.lk.open{border:2px solid var(--up)}.lk.open b{color:var(--up)}
+.lk .ab{min-height:42px;font-weight:700}.lk .tm{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lk .tm input{border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;background:#fff;color:var(--ink)}
+.hb{white-space:nowrap}.hd .t2{white-space:nowrap}@media(max-width:560px){.hd .t1{display:none}.hd{gap:6px}.hd .t2{font-size:15px}.hb{padding:7px 7px;font-size:12px}}
+.tag.hold{background:#FBE1DC;color:var(--alert)}
 </style></head>
 <body>
 <header><div class="hd"><img src="../../assets/logo.png" alt="폴리아"><div><div class="t1">POLYA MATH · 폴리ON</div><div class="t2" id="ttl">학생 기록</div></div><div class="sp"></div><button class="hb" id="oa" hidden>해설 보기</button><button class="hb" id="rf" hidden>새로고침</button><button class="hb" id="lo" hidden>나가기</button></div></header>
@@ -118,6 +124,23 @@ function people(){const ex=exList().find(e=>e.id===S.ex)||{id:S.ex,n:30,g:''},gr
   const can=!grades.length||grades.indexOf(x.g)>=0||(x.see||'').split(/[ ,]+/).some(g=>grades.indexOf(g)>=0);
   const k=!w.length?'na':ok===w.length?'ok':(ok+mid)?'mid':'no';
   return Object.assign({},x,{m,w,ok,mid,last,tot,can,k,opened:logs.length})}).filter(x=>x.can)}
+function lockNow(){const L=(D.locks||{})[S.ex]||{o:0,at:0,no:[]};return Object.assign({},L,{open:!!(L.o||(L.at&&L.at<=Date.now()))})}
+const when=t=>{const d=new Date(t),h=d.getHours(),m=d.getMinutes();return `${d.getMonth()+1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]}) ${h<12?'오전':'오후'} ${h%12||12}시${m?' '+m+'분':''}`};
+const loc=t=>{const d=new Date(t-new Date(t).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)};
+function lockH(){const L=lockNow();if(!S.ex)return '';
+ const t=L.open?['학생에게 열림','등록한 학생이 답과 해설을 볼 수 있어요.']:L.at?['학생에게 잠김',when(L.at)+'에 저절로 열려요.']:['학생에게 잠김','학생에게는 "시험이 끝나면 열려요"만 보여요.'];
+ return `<div class="lk ${L.open?'open':'shut'}"><div class="st"><b>${t[0]}</b><span>${t[1]}${L.no.length?' 따로 잠근 학생 '+L.no.length+'명.':''}</span></div>
+ ${L.open?'<button class="ab dan" data-lk="lock">다시 잠그기</button>':`<button class="ab pri" data-lk="now">지금 열기</button><button class="ab" data-lk="pick">${L.at?'시간 바꾸기':'시간 정해 열기'}</button>${L.at?'<button class="ab dan" data-lk="lock">예약 취소</button>':''}`}
+ ${S.pick&&!L.open?`<div class="tm"><input type="datetime-local" id="lkt" aria-label="여는 날짜와 시간" value="${S.at||loc(L.at||Math.ceil((Date.now()+36e5)/36e5)*36e5)}"><button class="ab pri" data-lk="at">이 시간에 열기</button><button class="ab" data-lk="pick">닫기</button></div>`:''}<span class="msg" id="lkm"></span></div>`}
+function bindLock(){const i=$('lkt');if(i)i.oninput=()=>S.at=i.value;
+ document.querySelectorAll('[data-lk]').forEach(b=>b.onclick=async()=>{const m=b.dataset.lk,say=(t,bad)=>{const e=$('lkm');if(e){e.textContent=t;e.style.color=bad?'var(--alert)':'var(--up)'}};
+  if(m==='pick'){S.pick=!S.pick;S.at='';render();return}
+  let at=0;if(m==='at'){at=new Date($('lkt').value).getTime();if(!(at>Date.now())){say('지금보다 뒤의 시간을 골라 주세요',1);return}}
+  if(m==='now'&&!confirm('지금 학생들에게 답과 해설을 열까요?\n이 시험지를 볼 학생이 모두 시험을 끝냈는지 확인해 주세요.'))return;
+  document.querySelectorAll('[data-lk]').forEach(x=>x.disabled=true);say('바꾸는 중…');const ex=S.ex,r=await api({a:'rset',op:'open',ex,mode:m,at}).catch(()=>({}));
+  if(r.ok){(D.locks=D.locks||{})[ex]=r.lock;S.pick=false;S.at='';render()}else{render();const e=$('lkm');if(e){e.textContent='바꾸지 못했어요. 다시 눌러 주세요';e.style.color='var(--alert)'}}});
+ document.querySelectorAll('[data-hold]').forEach(b=>b.onclick=async()=>{const id=b.dataset.hold,on=+b.dataset.on,ex=S.ex;b.disabled=true;window.say(id,'바꾸는 중…');
+  const r=await api({a:'rset',op:'hold',ex,id,on}).catch(()=>({}));if(r.ok){(D.locks=D.locks||{})[ex]=r.lock;render();window.say(id,on?'이 학생은 잠갔어요':'풀었어요')}else{b.disabled=false;window.say(id,'바꾸지 못했어요',1)}})}
 function render(){const ex=exList(),cur=ex.find(e=>e.id===S.ex)||{n:30},all=people();
  const act=all.filter(x=>x.st!=='퇴원'&&x.st!=='차단'),out=all.filter(x=>x.st==='퇴원'||x.st==='차단');
  const gs=['전체'].concat([...new Set(act.map(x=>x.g))].sort());if(gs.indexOf(S.g)<0)S.g='전체';
@@ -128,22 +151,23 @@ function render(){const ex=exList(),cur=ex.find(e=>e.id===S.ex)||{n:30},all=peop
  const card=(f,l,v,cls)=>`<button class="card ${cls||''} ${S.f===f?'on':''}" data-f="${f}"><div class="l">${l}</div><div class="v">${v}명</div></button>`;
  $('app').innerHTML=`<div class="bar"><select id="ex">${ex.map(e=>`<option value="${esc(e.id)}" ${e.id===S.ex?'selected':''}>${esc((EXT[e.id]||{}).title||e.id)}</option>`).join('')}</select>
   <div class="chips">${gs.map(g=>`<button class="chip ${g===S.g?'on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>
+ ${lockH()}
  <div class="cards">${card('','등록 학생',c.reg)}${card('op','해설 연 학생',c.op)}${card('ok','틀린 것 다 들음',c.ok)}${card('todo','아직 덜 들음',c.no,'red')}</div>
  <div class="tools"><input id="sq" placeholder="이름 찾기" value="${esc(S.q)}"><span class="note">${c.na?'번호 미입력 '+c.na+'명':''}</span></div>
  <div class="list"><div class="row head"><div>이름</div><div>틀린 문항</div><div>들은 정도</div><div>마지막 접속</div></div>
  ${list.length?list.map(x=>rowH(x,cur.n)).join(''):`<div class="empty">${act.length?'조건에 맞는 학생이 없어요':'아직 등록한 학생이 없어요.<br>학생이 폴리ON에서 처음 들어오면 여기에 나타나요.'}</div>`}</div>
  ${out.length?`<div class="sec" id="tgo">퇴원·차단 ${out.length}명 <span class="note">${S.showOut?'접기':'펼치기'}</span></div>${S.showOut?`<div class="list">${out.map(x=>rowH(x,cur.n)).join('')}</div>`:''}`:''}
  <div class="upd">${ago(D.at)} 기준 · 1분마다 자동으로 새로 불러와요</div>`;
- $('ex').onchange=e=>{S.ex=e.target.value;S.open={};render()};
+ $('ex').onchange=e=>{S.ex=e.target.value;S.open={};S.pick=false;S.at='';render()};
  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=b.dataset.g;render()});
  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.f=S.f===b.dataset.f?'':b.dataset.f;render()});
  $('sq').oninput=e=>{S.q=e.target.value.trim();const p=e.target.selectionStart;render();const i=$('sq');i.focus();i.setSelectionRange(p,p)};
  if($('tgo'))$('tgo').onclick=()=>{S.showOut=!S.showOut;render()};
  document.querySelectorAll('.row[data-id]').forEach(r=>r.onclick=e=>{if(e.target.closest('.det'))return;S.open[r.dataset.id]=!S.open[r.dataset.id];render()});
- bindDet()}
+ bindDet();bindLock()}
 function rowH(x,n){const pill=x.k==='na'?'<span class="pill p-na">번호 없음</span>':`<span class="pill p-${x.k==='ok'?'ok':x.k==='mid'?'mid':'no'}">${x.ok} / ${x.w.length}${x.k==='ok'?' ✔':''}</span>`;
  const tag=x.st==='새 학생'?'<span class="tag new">새 학생</span>':(x.st==='퇴원'||x.st==='차단')?`<span class="tag out">${esc(x.st)}</span>`:'';
- return `<div class="row" data-id="${esc(x.id)}"><div class="nm">${esc(x.n)}<small>${esc(x.g)}</small>${tag}</div>
+ return `<div class="row" data-id="${esc(x.id)}"><div class="nm">${esc(x.n)}<small>${esc(x.g)}</small>${tag}${lockNow().no.indexOf(x.id)>=0?'<span class="tag hold">해설 잠금</span>':''}</div>
  <div class="wq ${x.w.length?'':'none'}">${x.w.length?x.w.join(', '):'틀린 번호 미입력'}</div><div class="pw">${pill}</div><div class="last">${x.last?ago(x.last):'들어온 적 없음'}</div></div>${S.open[x.id]?detH(x,n):''}`}
 function detH(x,n){let g='';for(let q=1;q<=n;q++){const l=x.m[q],w=x.w.indexOf(q)>=0;g+=`<div class="q ${w?'w':''} ${w&&l?(l.done?'ok':'mid'):''} ${!w&&l?'h':''}">${q}</div>`}
  const logs=Object.values(x.m).sort((a,b)=>a.q-b.q);
@@ -153,6 +177,7 @@ function detH(x,n){let g='';for(let q=1;q<=n;q++){const l=x.m[q],w=x.w.indexOf(q
  <div class="wedit"><span class="note">틀린 번호</span><input data-w="${esc(x.id)}" value="${esc(x.w.join(', '))}" placeholder="예: 7, 15, 28" inputmode="numeric"><button class="ab pri" data-ws="${esc(x.id)}">저장</button></div>
  <div class="acts">${x.st==='새 학생'?`<button class="ab pri" data-st="정상" data-sid="${esc(x.id)}">확인했어요</button>`:''}
  ${x.st==='퇴원'||x.st==='차단'?`<button class="ab pri" data-st="정상" data-sid="${esc(x.id)}">다시 쓰게 하기</button>`:`<button class="ab" data-st="퇴원" data-sid="${esc(x.id)}">퇴원</button><button class="ab dan" data-st="차단" data-sid="${esc(x.id)}">차단</button>`}
+ ${lockNow().no.indexOf(x.id)>=0?`<button class="ab pri" data-hold="${esc(x.id)}" data-on="0">이 학생 잠금 풀기</button>`:`<button class="ab" data-hold="${esc(x.id)}" data-on="1">이 학생만 잠그기</button>`}
  <button class="ab dan" data-del="${esc(x.id)}">삭제</button>
  ${x.reg?`<button class="ab" data-rp="${esc(x.id)}">번호 잊음 → 다시 정하게</button>`:''}<span class="msg" id="m-${esc(x.id)}"></span></div>
  <div class="note" style="margin-top:8px">${esc(x.id)}${x.c?' · '+esc(x.c):''} · 해설 연 문항 ${logs.length}개 · 모두 ${mins(x.tot)}</div></div>`}
@@ -174,7 +199,7 @@ function bindDet(){
   if(!confirm(`${x.n} 학생의 4자리 번호를 지울까요?\n다음에 들어올 때 새 번호를 정하게 돼요.`))return;
   const r=await api({a:'rset',op:'resetpin',id}).catch(()=>({}));if(r.ok){x.reg=0;render();say(id,'이제 새 번호를 정할 수 있어요')}else say(id,'바꾸지 못했어요',1)})}
 $('oa').onclick=openAll;$('rf').onclick=()=>load();$('lo').onclick=()=>{if(confirm('이 기기에서 나갈까요? 다음에 비밀번호를 다시 넣어야 해요.')){LS.del('br');BR=null;try{if((JSON.parse(localStorage.getItem('ponacc-br'))||{}).own){localStorage.removeItem('ponacc-br');localStorage.removeItem('ponacc-me')}}catch(e){}gate()}};
-setInterval(()=>{if(BR&&!document.hidden&&!document.querySelector('.det input:focus'))load()},60000);
+setInterval(()=>{if(BR&&!document.hidden&&!document.querySelector('.det input:focus,.lk input:focus'))load()},60000);
 (async()=>{const s=document.createElement('script');s.src='../exams.js';document.head.appendChild(s);
  LS.del('vc');try{BR=JSON.parse(LS.get('br'))}catch(e){}if(BR&&BR.vt)return load(true);BR=null;gate()})();
 </script>

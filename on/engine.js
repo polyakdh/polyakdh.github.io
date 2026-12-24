@@ -183,7 +183,9 @@ async function boot(){wire();
  if(!TID){showList();return}
  const me=ACC.get('me'),k=(me.keys||{})[TID];
  if(!k){location.replace('./');return}
- try{EXKEY=await aesKey(k);await loadEnc(BASE+'exam.js')}catch(e){$('pwbox').innerHTML='<p class="muted">이 시험지를 열 수 없어요. 목록으로 돌아가 주세요.</p><a class="exa glass" href="./"><b>← 시험지 목록</b></a>';return}
+ try{EXKEY=await aesKey(k);await loadEnc(BASE+'exam.js')}catch(e){
+  try{await refreshMe();EXKEY=await aesKey(ACC.get('me').keys[TID]);await loadEnc(BASE+'exam.js')}catch(e2){}}
+ if(!PON.EX){$('pwbox').innerHTML='<p class="muted">이 시험지를 열 수 없어요. 목록으로 돌아가 주세요.</p><a class="exa glass" href="./"><b>← 시험지 목록</b></a>';return}
  const EX=PON.EX;document.title='폴리ON · '+EX.title;$('extt').textContent=EX.title;$('exsub').textContent=EX.sub||'';$('htitle').textContent=EX.title;
  $('pwrow').classList.add('hide');$('pwlab').textContent=(me.own?'원장님 모드':me.n+' 학생')+' · 시험지를 채점한 뒤 시작해 주세요';$('go').textContent='시작';
  wrong=new Set(LS.get('wrong')||[]);heard=new Set(LS.get('heard')||[]);
@@ -205,11 +207,12 @@ async function loadEnc(path){if(!EXKEY)throw 'nokey';const r=await fetch(path.re
 async function api(o){const br=ACC.get('br')||{};const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({k:br.k||'',dev:devId()},o))});return r.json()}
 const lockMsg=r=>`5번 틀려서 잠시 잠겼어요. ${r.min||10}분 뒤에 다시 해 주세요`;
 const leftMsg=r=>r.left>0&&r.left<=3?` (${r.left}번 더 틀리면 10분 잠겨요)`:'';
-function saveMe(r){ACC.set('me',{id:r.id,n:r.n,g:r.g,tok:r.tok,keys:r.keys||{},wrong:r.wrong||{}})}
+function saveMe(r){ACC.set('me',{id:r.id,n:r.n,g:r.g,tok:r.tok,keys:r.keys||{},wait:r.wait||{},wrong:r.wrong||{}})}
+const when=t=>{const d=new Date(t),h=d.getHours(),m=d.getMinutes();return `${d.getMonth()+1}월 ${d.getDate()}일 ${h<12?'오전':'오후'} ${h%12||12}시${m?' '+m+'분':''}`};
 async function refreshMe(){const me=ACC.get('me'),br=ACC.get('br');if(!me)return;try{
  if(me.own){const r=await api({a:'okeys',vt:br.vt});if(r.ok){me.keys=r.keys;ACC.set('me',me)}else if(r.err==='vt'){ACC.del('me');ACC.del('br');location.replace('./')}return}
  const r=await api({a:'me',id:me.id,tok:me.tok});
- if(r.ok){saveMe(r)}else if(r.err==='key'){ACC.del('br');location.replace('./')}else if(r.err==='auth'||r.err==='blocked'||r.err==='left'){ACC.del('me');location.replace('./')}}catch(e){}}
+ if(r.ok){const was=JSON.stringify([me.keys,me.wait]);saveMe(r);const now=ACC.get('me');if(TID){if(!(now.keys||{})[TID])location.replace('./')}else if(was!==JSON.stringify([now.keys,now.wait]))showList()}else if(r.err==='key'){ACC.del('br');location.replace('./')}else if(r.err==='auth'||r.err==='blocked'||r.err==='left'){ACC.del('me');location.replace('./')}}catch(e){}}
 /* 예전 방식으로 들어와 있던 폰: 같은 폰이면 다시 넣지 않고 이어 줌 */
 async function moveOld(){const br=ACC.get('br'),me=ACC.get('me');if(!br||br.v===3)return true;
  if(!me||me.own||br.own){ACC.del('br');ACC.del('me');return true}
@@ -219,10 +222,10 @@ function meBar(){const me=ACC.get('me');if(me.own)return `<div class="mebar"><sp
 function bindLogout(){const b=$('logout');if(b)b.onclick=()=>{const own=(ACC.get('me')||{}).own;if(confirm(own?'원장님 모드에서 나갈까요?':'다른 학생으로 들어갈까요? (지금 기록은 그대로 남아요)')){ACC.del('me');if(own)ACC.del('br');location.replace('./')}}}
 async function showList(){
  try{await loadScript('exams.js')}catch(e){}
- const me=ACC.get('me'),keys=me.keys||{};const L=(PON.L||[]).filter(x=>keys[x.id]);
+ const me=ACC.get('me'),keys=me.keys||{};const wait=me.wait||{},L=(PON.L||[]).filter(x=>keys[x.id]||x.id in wait);
  $('pwbox').innerHTML=meBar();bindLogout();
  if(me.own)$('pwbox').insertAdjacentHTML('beforeend','<p class="muted"><a href="report/" style="color:#9fb4ff;font-weight:800">← 학생 기록 화면으로</a></p>');
- $('exlist').innerHTML=L.map(x=>`<a class="exa glass" href="?t=${encodeURIComponent(x.id)}"><b>${esc(x.title)}</b><span>${esc(x.sub||'')}</span></a>`).join('')||`<p class="muted">${esc(me.g)} 학생이 볼 수 있는 해설이 아직 없어요.<br>선생님께 말씀해 주세요.</p>`}
+ $('exlist').innerHTML=L.map(x=>!keys[x.id]?`<div class="exa glass lk"><b>${esc(x.title)}</b><span>${wait[x.id]>Date.now()?when(wait[x.id])+'에 열려요':'시험이 끝나면 열려요'}</span></div>`:`<a class="exa glass" href="?t=${encodeURIComponent(x.id)}"><b>${esc(x.title)}</b><span>${esc(x.sub||'')}</span></a>`).join('')||`<p class="muted">${esc(me.g)} 학생이 볼 수 있는 해설이 아직 없어요.<br>선생님께 말씀해 주세요.</p>`}
 
 /* 입장 화면 */
 function gateUI(){

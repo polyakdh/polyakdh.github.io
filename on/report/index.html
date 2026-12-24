@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>폴리ON 학생 기록</title>
+<link rel="icon" href="../icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1C2C5D;--blue:#0801A6;--gb:#0A3E94;--sky:#4A90D9;--ivory:#F7F5EF;--ink:#1A1F2E;--muted:#5B6375;--line:#D9D5CA;--up:#2F7D4F;--alert:#B23A2F;--warn:#9A6B00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:15px;-webkit-text-size-adjust:100%}
+header{background:var(--navy);color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:5}
+.hd{display:flex;align-items:center;gap:10px;max-width:880px;margin:0 auto}
+.hd img{width:34px;height:34px;background:#fff;border-radius:8px;padding:3px}
+.hd .t1{font-size:12px;opacity:.8;letter-spacing:.06em}
+.hd .t2{font-size:17px;font-weight:800}
+.hd .sp{flex:1}
+.hb{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}
+main{max-width:880px;margin:0 auto;padding:14px 14px 60px}
+.gate{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 22px;text-align:center}
+.gate h1{font-size:20px;margin:6px 0 6px;color:var(--navy)}
+.gate p{color:var(--muted);font-size:14px;margin:0 0 18px}
+input,select,button{font:inherit}
+.in{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;text-align:center;letter-spacing:.08em}
+.go{width:100%;margin-top:10px;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:13px;font-weight:700;font-size:16px;cursor:pointer}
+.err{color:var(--alert);font-size:13px;min-height:18px;margin-top:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar select{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff;flex:1;min-width:200px;font-weight:700;color:var(--navy)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;text-align:left}
+.card .l{font-size:12px;color:var(--muted)}
+.card .v{font-size:24px;font-weight:800;color:var(--navy);margin-top:2px}
+.card.red{border-color:#E8B4AD;background:#FBEDEA}.card.red .v,.card.red .l{color:var(--alert)}
+.card.on{outline:2px solid var(--navy)}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tools{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.tools input{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff}
+.note{font-size:12px;color:var(--muted)}
+.list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) 86px minmax(0,1fr);gap:8px;align-items:center;padding:11px 12px;border-top:1px solid #EEEBE3;cursor:pointer}
+.row:first-child{border-top:0}
+.row.head{background:var(--navy);color:#fff;font-size:12px;cursor:default;padding:8px 12px}
+.nm{font-weight:700}.nm small{font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.tag.new{background:#FFF1BF;color:#7A5600}.tag.out{background:#ECECEC;color:#555}
+.wq{font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wq.none{color:var(--muted)}
+.pill{display:inline-block;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:700;text-align:center;min-width:62px}
+.p-ok{background:#DDF0E3;color:var(--up)}.p-mid{background:#FFF1BF;color:#7A5600}.p-no{background:#FBE1DC;color:var(--alert)}.p-na{background:#F0EEE8;color:var(--muted)}
+.last{font-size:12px;color:var(--muted)}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'n p' 'w l';row-gap:4px}.row>.nm{grid-area:n}.row>.wq{grid-area:w}.row>.pw{grid-area:p;text-align:right}.row>.last{grid-area:l;text-align:right}.row.head{display:none}}
+.det{background:#FAF9F5;border-top:1px solid #EEEBE3;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-bottom:10px}
+.q{border-radius:6px;text-align:center;font-size:12px;padding:6px 0;background:#fff;border:1px solid #E6E2D8;color:var(--muted)}
+.q.w{border:1.5px solid var(--alert);color:var(--alert);font-weight:700;background:#FBE1DC}
+.q.w.ok{border-color:var(--up);background:#DDF0E3;color:var(--up)}
+.q.w.mid{border-color:#C99A1A;background:#FFF1BF;color:#7A5600}
+.q.h{background:#E9EEFB;color:var(--gb);border-color:#C8D3F2}
+.legend{font-size:11px;color:var(--muted);margin:-4px 0 10px}
+.qlog{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+.qlog td,.qlog th{border-bottom:1px solid #EEEBE3;padding:5px 4px;text-align:left}
+.qlog th{color:var(--muted);font-weight:400}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ab{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer}
+.ab.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ab.dan{color:var(--alert);border-color:#E8B4AD}
+.wedit{display:flex;gap:6px;margin:8px 0;align-items:center;flex-wrap:wrap}
+.wedit input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.msg{font-size:12px;margin-left:4px}
+.sec{margin:20px 0 8px;font-weight:700;color:var(--navy);font-size:14px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:14px}
+.upd{font-size:12px;color:var(--muted);text-align:right;margin-top:8px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style></head>
+<body>
+<header><div class="hd"><img src="../../assets/logo.png" alt="폴리아"><div><div class="t1">POLYA MATH · 폴리ON</div><div class="t2" id="ttl">학생 기록</div></div><div class="sp"></div><button class="hb" id="oa" hidden>해설 보기</button><button class="hb" id="rf" hidden>새로고침</button><button class="hb" id="lo" hidden>나가기</button></div></header>
+<main id="app"></main>
+<script>
+/* 비밀번호는 이 파일에 없음. 서버에서만 확인 */
+const API='https://script.google.com/macros/s/AKfycbwukbVculTSgKeZLT5ywfU6JSwKrCEPkAdB-VgDcBOu9yYgh3sctJn0ShndnXDM0Xfx/exec';
+const $=id=>document.getElementById(id);
+const LS={get:k=>{try{return localStorage.getItem('ponrep-'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('ponrep-'+k,v)}catch(e){}},del:k=>{try{localStorage.removeItem('ponrep-'+k)}catch(e){}}};
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let BR=null,D=null,EXT={},S={ex:'',g:'전체',f:'',q:'',open:{}};
+window.PON={list:a=>a.forEach(e=>EXT[e.id]=e)};
+function devId(){let d;try{d=JSON.parse(localStorage.getItem('ponacc-dev'))}catch(e){}if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem('ponacc-dev',JSON.stringify(d))}catch(e){}}return d}
+async function api(o){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({vt:(BR||{}).vt||'',dev:devId()},o))});return r.json()}
+/* 모든 해설 보기: 같은 비밀번호로 해설 화면까지 열어 줌 */
+function openAll(){try{localStorage.setItem('ponacc-br',JSON.stringify({v:3,own:1,b:BR.b,vt:BR.vt}));localStorage.setItem('ponacc-me',JSON.stringify({id:'owner',n:'원장님',g:'원장님 모드',own:1,tok:'',keys:D.keys||{},wrong:{}}))}catch(e){}location.href='../'}
+function gate(msg){$('oa').hidden=$('rf').hidden=$('lo').hidden=true;$('ttl').textContent='학생 기록';
+ $('app').innerHTML=`<div class="gate"><img src="../../assets/polly-on-teach.webp" alt="" style="width:86px"><h1>원장님 확인</h1><p>원장님 비밀번호를 넣어 주세요.<br>한 번 넣으면 이 기기에서는 다시 묻지 않아요.</p>
+ <input class="in" id="vc" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="예) 단어 단어 단어 00"><button class="go" id="vgo">들어가기</button><div class="err" id="ve">${esc(msg||'')}</div></div>`;
+ const go=async()=>{const c=$('vc').value.trim();if(!c){$('ve').textContent='비밀번호를 넣어 주세요';return}$('vgo').disabled=true;$('vgo').textContent='확인 중…';
+  let r;try{r=await api({a:'owner',pw:c})}catch(e){r={err:'net'}}
+  if(!r.ok){$('ve').textContent=r.err==='locked'?`5번 틀려서 잠시 잠겼어요. ${r.min||10}분 뒤에 다시 해 주세요`:r.err==='pw'?'비밀번호가 맞지 않아요'+(r.left>0&&r.left<=3?` (${r.left}번 더 틀리면 10분 잠겨요)`:''):'연결이 안 돼요. 잠시 후 다시 눌러 주세요';$('vgo').disabled=false;$('vgo').textContent='들어가기';return}
+  BR={b:r.b,vt:r.vt};LS.set('br',JSON.stringify(BR));load(true)};
+ $('vgo').onclick=go;$('vc').onkeydown=e=>{if(e.key==='Enter')go()};$('vc').oninput=()=>$('ve').textContent='';$('vc').focus()}
+async function load(first){$('rf').innerHTML='<span class="spin"></span>';
+ try{const r=await api({a:'report'});if(!r.ok){if(r.err==='vt'){LS.del('br');BR=null;gate('비밀번호가 바뀌었어요. 새 비밀번호를 넣어 주세요');return}throw r.err}
+  D=r;$('oa').hidden=$('rf').hidden=$('lo').hidden=false;$('ttl').textContent='학생 기록 · '+(r.branch||BR.b);
+  const ex=exList();if(!S.ex||!ex.find(e=>e.id===S.ex))S.ex=(ex[0]||{}).id||'';render()}
+ catch(e){if(first)$('app').innerHTML='<div class="empty">기록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</div>'}
+ finally{$('rf').textContent='새로고침'}}
+function exList(){const o=[];String(D.exlist||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>{const [id,n,g]=s.split(':');o.push({id,n:+n||30,g:g||''})});
+ Object.keys(D.exams||{}).forEach(id=>{if(!o.find(e=>e.id===id))o.push({id,n:30,g:''})});return o}
+function ago(t){if(!t)return '';const d=new Date(t),n=new Date(),m=Math.round((n-d)/60000);if(m<1)return '방금';if(m<60)return m+'분 전';
+ const p=x=>('0'+x).slice(-2),hm=p(d.getHours())+':'+p(d.getMinutes());const dd=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+ return dd===0?'오늘 '+hm:dd===1?'어제 '+hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm}
+function mins(s){s=+s||0;return s<60?s+'초':Math.round(s/60)+'분'}
+function people(){const ex=exList().find(e=>e.id===S.ex)||{id:S.ex,n:30,g:''},grades=D.exams[S.ex]||[];
+ return D.students.map(x=>{const logs=(D.logs[x.id+'|'+S.ex]||[]),m={};logs.forEach(l=>m[l.q]=l);
+  const w=(D.wrong[x.g+'|'+x.n+'|'+S.ex])||[];let ok=0,mid=0;w.forEach(q=>{if(m[q]&&m[q].done)ok++;else if(m[q])mid++});
+  const last=logs.reduce((a,l)=>Math.max(a,l.l||0),0),tot=logs.reduce((a,l)=>a+(l.sec||0),0);
+  const can=!grades.length||grades.indexOf(x.g)>=0||(x.see||'').split(/[ ,]+/).some(g=>grades.indexOf(g)>=0);
+  const k=!w.length?'na':ok===w.length?'ok':(ok+mid)?'mid':'no';
+  return Object.assign({},x,{m,w,ok,mid,last,tot,can,k,opened:logs.length})}).filter(x=>x.can)}
+function render(){const ex=exList(),cur=ex.find(e=>e.id===S.ex)||{n:30},all=people();
+ const act=all.filter(x=>x.st!=='퇴원'&&x.st!=='차단'),out=all.filter(x=>x.st==='퇴원'||x.st==='차단');
+ const gs=['전체'].concat([...new Set(act.map(x=>x.g))].sort());if(gs.indexOf(S.g)<0)S.g='전체';
+ const inG=act.filter(x=>S.g==='전체'||x.g===S.g);
+ const c={reg:inG.length,op:inG.filter(x=>x.opened).length,ok:inG.filter(x=>x.k==='ok').length,no:inG.filter(x=>x.k==='no'||x.k==='mid').length,na:inG.filter(x=>x.k==='na').length};
+ let list=inG.filter(x=>!S.f||(S.f==='todo'?(x.k==='no'||x.k==='mid'):S.f==='ok'?x.k==='ok':S.f==='op'?x.opened:true)).filter(x=>!S.q||x.n.indexOf(S.q)>=0);
+ const rank={no:0,mid:1,na:2,ok:3};list.sort((a,b)=>(a.st==='새 학생'?-1:0)-(b.st==='새 학생'?-1:0)||rank[a.k]-rank[b.k]||a.g.localeCompare(b.g,'ko')||a.n.localeCompare(b.n,'ko'));
+ const card=(f,l,v,cls)=>`<button class="card ${cls||''} ${S.f===f?'on':''}" data-f="${f}"><div class="l">${l}</div><div class="v">${v}명</div></button>`;
+ $('app').innerHTML=`<div class="bar"><select id="ex">${ex.map(e=>`<option value="${esc(e.id)}" ${e.id===S.ex?'selected':''}>${esc((EXT[e.id]||{}).title||e.id)}</option>`).join('')}</select>
+  <div class="chips">${gs.map(g=>`<button class="chip ${g===S.g?'on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>
+ <div class="cards">${card('','등록 학생',c.reg)}${card('op','해설 연 학생',c.op)}${card('ok','틀린 것 다 들음',c.ok)}${card('todo','아직 덜 들음',c.no,'red')}</div>
+ <div class="tools"><input id="sq" placeholder="이름 찾기" value="${esc(S.q)}"><span class="note">${c.na?'번호 미입력 '+c.na+'명':''}</span></div>
+ <div class="list"><div class="row head"><div>이름</div><div>틀린 문항</div><div>들은 정도</div><div>마지막 접속</div></div>
+ ${list.length?list.map(x=>rowH(x,cur.n)).join(''):`<div class="empty">${act.length?'조건에 맞는 학생이 없어요':'아직 등록한 학생이 없어요.<br>학생이 폴리ON에서 처음 들어오면 여기에 나타나요.'}</div>`}</div>
+ ${out.length?`<div class="sec" id="tgo">퇴원·차단 ${out.length}명 <span class="note">${S.showOut?'접기':'펼치기'}</span></div>${S.showOut?`<div class="list">${out.map(x=>rowH(x,cur.n)).join('')}</div>`:''}`:''}
+ <div class="upd">${ago(D.at)} 기준 · 1분마다 자동으로 새로 불러와요</div>`;
+ $('ex').onchange=e=>{S.ex=e.target.value;S.open={};render()};
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=b.dataset.g;render()});
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.f=S.f===b.dataset.f?'':b.dataset.f;render()});
+ $('sq').oninput=e=>{S.q=e.target.value.trim();const p=e.target.selectionStart;render();const i=$('sq');i.focus();i.setSelectionRange(p,p)};
+ if($('tgo'))$('tgo').onclick=()=>{S.showOut=!S.showOut;render()};
+ document.querySelectorAll('.row[data-id]').forEach(r=>r.onclick=e=>{if(e.target.closest('.det'))return;S.open[r.dataset.id]=!S.open[r.dataset.id];render()});
+ bindDet()}
+function rowH(x,n){const pill=x.k==='na'?'<span class="pill p-na">번호 없음</span>':`<span class="pill p-${x.k==='ok'?'ok':x.k==='mid'?'mid':'no'}">${x.ok} / ${x.w.length}${x.k==='ok'?' ✔':''}</span>`;
+ const tag=x.st==='새 학생'?'<span class="tag new">새 학생</span>':(x.st==='퇴원'||x.st==='차단')?`<span class="tag out">${esc(x.st)}</span>`:'';
+ return `<div class="row" data-id="${esc(x.id)}"><div class="nm">${esc(x.n)}<small>${esc(x.g)}</small>${tag}</div>
+ <div class="wq ${x.w.length?'':'none'}">${x.w.length?x.w.join(', '):'틀린 번호 미입력'}</div><div class="pw">${pill}</div><div class="last">${x.last?ago(x.last):'들어온 적 없음'}</div></div>${S.open[x.id]?detH(x,n):''}`}
+function detH(x,n){let g='';for(let q=1;q<=n;q++){const l=x.m[q],w=x.w.indexOf(q)>=0;g+=`<div class="q ${w?'w':''} ${w&&l?(l.done?'ok':'mid'):''} ${!w&&l?'h':''}">${q}</div>`}
+ const logs=Object.values(x.m).sort((a,b)=>a.q-b.q);
+ return `<div class="det" data-did="${esc(x.id)}"><div class="grid">${g}</div>
+ <div class="legend">빨강 틀렸는데 안 들음 · 노랑 듣다 멈춤 · 초록 끝까지 들음 · 파랑 틀리지 않았는데 들음</div>
+ ${logs.length?`<table class="qlog"><tr><th>문항</th><th>들은 시간</th><th>연 횟수</th><th>끝까지</th><th>마지막</th></tr>${logs.map(l=>`<tr><td>${l.q}번${x.w.indexOf(l.q)>=0?' (틀림)':''}</td><td>${mins(l.sec)}</td><td>${l.cnt||1}번</td><td>${l.done?'✔':(l.sts?Math.min(99,Math.round(l.st/l.sts*100))+'%':'-')}</td><td>${ago(l.l)}</td></tr>`).join('')}</table>`:'<div class="note" style="margin-bottom:10px">이 시험은 아직 들은 기록이 없어요.</div>'}
+ <div class="wedit"><span class="note">틀린 번호</span><input data-w="${esc(x.id)}" value="${esc(x.w.join(', '))}" placeholder="예: 7, 15, 28" inputmode="numeric"><button class="ab pri" data-ws="${esc(x.id)}">저장</button></div>
+ <div class="acts">${x.st==='새 학생'?`<button class="ab pri" data-st="정상" data-sid="${esc(x.id)}">확인했어요</button>`:''}
+ ${x.st==='퇴원'||x.st==='차단'?`<button class="ab pri" data-st="정상" data-sid="${esc(x.id)}">다시 쓰게 하기</button>`:`<button class="ab" data-st="퇴원" data-sid="${esc(x.id)}">퇴원</button><button class="ab dan" data-st="차단" data-sid="${esc(x.id)}">차단</button>`}
+ <button class="ab dan" data-del="${esc(x.id)}">삭제</button>
+ ${x.reg?`<button class="ab" data-rp="${esc(x.id)}">번호 잊음 → 다시 정하게</button>`:''}<span class="msg" id="m-${esc(x.id)}"></span></div>
+ <div class="note" style="margin-top:8px">${esc(x.id)}${x.c?' · '+esc(x.c):''} · 해설 연 문항 ${logs.length}개 · 모두 ${mins(x.tot)}</div></div>`}
+function say(id,t,bad){const m=$('m-'+id);if(m){m.textContent=t;m.style.color=bad?'var(--alert)':'var(--up)'}}
+function bindDet(){
+ document.querySelectorAll('[data-ws]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ws,x=D.students.find(s=>s.id===id),v=document.querySelector(`[data-w="${id}"]`).value;
+  const nums=v.split(/[^0-9]+/).filter(Boolean).map(Number).filter(n=>n>=1&&n<=60);b.disabled=true;say(id,'저장 중…');
+  const r=await api({a:'rset',op:'wrong',ex:S.ex,g:x.g,n:x.n,nums:nums.join(',')}).catch(()=>({}));b.disabled=false;
+  if(r.ok){D.wrong[x.g+'|'+x.n+'|'+S.ex]=[...new Set(nums)].sort((a,b)=>a-b);render();say(id,'저장했어요')}else say(id,'저장하지 못했어요',1)});
+ document.querySelectorAll('[data-sid]').forEach(b=>b.onclick=async()=>{const id=b.dataset.sid,st=b.dataset.st,x=D.students.find(s=>s.id===id);
+  if((st==='퇴원'||st==='차단')&&!confirm(`${x.n} 학생을 ${st} 처리할까요?\n폴리ON에 들어올 수 없게 되고, 기록은 그대로 남아요.`))return;
+  b.disabled=true;say(id,'바꾸는 중…');const r=await api({a:'rset',op:'status',id,st}).catch(()=>({}));
+  if(r.ok){x.st=st;render();say(id,st==='정상'?'바꿨어요':st+' 처리했어요')}else{b.disabled=false;say(id,'바꾸지 못했어요',1)}});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const id=b.dataset.del,x=D.students.find(s=>s.id===id);
+  if(!confirm(`${x.n} 학생을 지울까요?\n들은 기록과 틀린 번호도 함께 지워지고, 되돌릴 수 없어요.\n(그만둔 학생은 '퇴원'을 쓰세요)`))return;
+  b.disabled=true;say(id,'지우는 중…');const r=await api({a:'rset',op:'delete',id}).catch(()=>({}));
+  if(r.ok){D.students=D.students.filter(s=>s.id!==id);delete S.open[id];render()}else{b.disabled=false;say(id,'지우지 못했어요',1)}});
+ document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rp,x=D.students.find(s=>s.id===id);
+  if(!confirm(`${x.n} 학생의 4자리 번호를 지울까요?\n다음에 들어올 때 새 번호를 정하게 돼요.`))return;
+  const r=await api({a:'rset',op:'resetpin',id}).catch(()=>({}));if(r.ok){x.reg=0;render();say(id,'이제 새 번호를 정할 수 있어요')}else say(id,'바꾸지 못했어요',1)})}
+$('oa').onclick=openAll;$('rf').onclick=()=>load();$('lo').onclick=()=>{if(confirm('이 기기에서 나갈까요? 다음에 비밀번호를 다시 넣어야 해요.')){LS.del('br');BR=null;try{if((JSON.parse(localStorage.getItem('ponacc-br'))||{}).own){localStorage.removeItem('ponacc-br');localStorage.removeItem('ponacc-me')}}catch(e){}gate()}};
+setInterval(()=>{if(BR&&!document.hidden&&!document.querySelector('.det input:focus'))load()},60000);
+(async()=>{const s=document.createElement('script');s.src='../exams.js';document.head.appendChild(s);
+ LS.del('vc');try{BR=JSON.parse(LS.get('br'))}catch(e){}if(BR&&BR.vt)return load(true);BR=null;gate()})();
+</script>
+</body></html>

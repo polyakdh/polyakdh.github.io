@@ -116,7 +116,14 @@ function hl(keys){document.querySelectorAll('#fg [id]').forEach(e=>{if(e.tagName
 const SPS=[0.5,0.75,1,1.25,1.5,2];let spd=LSG.get('spd')||1,cur=0,tIn=0,playing=false,last=0,boardLight=LSG.get('light')||false,lastBeat=-1,userScroll=0;
 const AU=new Audio();AU.preload='auto';try{AU.preservesPitch=true;AU.webkitPreservesPitch=true}catch(e){}
 const hasAU=i=>Q&&Q.au&&Q.au[i]>0;
-const auSrc=i=>BASE+'a/q'+String(QN).padStart(2,'0')+'_'+String(i).padStart(2,'0')+'.mp3';
+/* 음성도 해설과 같은 열쇠로 잠겨 있음(a/qNN_MM.enc). 받아서 푼 뒤 재생하고, 그동안은 판서도 기다림 */
+const AB={};let AUW=0;
+const SIL=(()=>{const n=400,h=[0x52,0x49,0x46,0x46,(36+n)&255,(36+n)>>8,0,0,0x57,0x41,0x56,0x45,0x66,0x6d,0x74,0x20,16,0,0,0,1,0,1,0,0x40,0x1f,0,0,0x40,0x1f,0,0,1,0,8,0,0x64,0x61,0x74,0x61,n&255,n>>8,0,0].concat(Array(n).fill(128));return 'data:audio/wav;base64,'+btoa(String.fromCharCode(...h))})();
+function auGet(i){const k='q'+String(QN).padStart(2,'0')+'_'+String(i).padStart(2,'0');if(AB[k])return AB[k];const e=AB[k]={u:''};
+ e.p=(async()=>{const r=await fetch(BASE+'a/'+k+'.enc');if(!r.ok)throw 'nf';const u=new Uint8Array(await r.arrayBuffer());e.u=URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},EXKEY,u.slice(12))],{type:'audio/mpeg'}))})();
+ e.p.catch(()=>{delete AB[k]});return e}
+function auSet(i){const e=auGet(i),qn=QN;if(!e.u){AUW=Date.now();e.p.then(()=>{if(QN===qn&&lastBeat===i){AUW=0;auSet(i)}},()=>{if(QN===qn&&lastBeat===i)AUW=0});return}
+ AU.src=e.u;AU.playbackRate=spd;const t0=Math.min(tIn,Q.au[i]);if(t0>0)AU.addEventListener('loadedmetadata',()=>{try{AU.currentTime=t0}catch(e){}},{once:true});if(playing)AU.play().catch(()=>{})}
 const dur=b=>{const i=FLAT.indexOf(b);return hasAU(i)?Q.au[i]+0.45:Math.max(2.4,b.s.length*0.12)};
 function render(){if(!FLAT.length)return;const b=FLAT[cur];const d=dur(b);
  STEPS.forEach((st,si)=>{$('h'+si).style.opacity=si<=b.si?1:0});
@@ -127,14 +134,14 @@ function render(){if(!FLAT.length)return;const b=FLAT[cur];const d=dur(b);
  const bs=$('bs'),el=$('l'+cur);let want=el.offsetTop+el.offsetHeight-bs.clientHeight*0.62;if(want<=0)want=0;else{const ls=[...bs.querySelectorAll('.sth,.ln')];const k=ls.filter(x=>x.offsetTop<=want).length-1;const pr=ls[k-1];want=pr?pr.offsetTop+pr.offsetHeight+1:0}if(Math.abs(bs.scrollTop-want)>4&&!userScroll)bs.scrollTop=want;
  const mm=$('mm');mm.style.top=(bs.scrollTop/bs.scrollHeight*100)+'%';mm.style.height=Math.max(8,bs.clientHeight/bs.scrollHeight*100)+'%'}
 function pinsHTML(p){return OUT(OV(MF(p)),t=>ITV(t,0))}
-function enter(){const b=FLAT[cur];if(lastBeat===cur)return;lastBeat=cur;try{AU.pause();if(hasAU(cur)){AU.src=auSrc(cur);AU.playbackRate=spd;const t0=Math.min(tIn,Q.au[cur]);if(t0>0)AU.addEventListener('loadedmetadata',()=>{try{AU.currentTime=t0}catch(e){}},{once:true});if(playing)AU.play().catch(()=>{})}}catch(e){}hl(b.k);$('cap').innerHTML=pinsHTML(b.s).replace(/<span class="ov2">([A-Z]{2})<\/span>/g,'$1');
+function enter(){const b=FLAT[cur];if(lastBeat===cur)return;lastBeat=cur;try{AU.pause();AUW=0;if(hasAU(cur))auSet(cur)}catch(e){}hl(b.k);$('cap').innerHTML=pinsHTML(b.s).replace(/<span class="ov2">([A-Z]{2})<\/span>/g,'$1');
  document.querySelectorAll('.sym').forEach(z=>z.classList.toggle('on',b.k.includes(z.dataset.k)));
  const pins=[];STEPS.forEach((st,si)=>{if(!st.pin)return;const lastI=FLAT.findIndex(f=>f.si===si&&f.bi===st.beats.length-1);if(lastI<cur||(lastI===cur&&tIn>0))pins.push(st.pin)});$('pins').innerHTML=pins.slice(-2).map(p=>`<span class="pin">${pinsHTML(p)}</span>`).join('');$('fig').classList.toggle('has',pins.length>0);
- if(hasAU(cur+1)){const n=new Audio();n.preload='auto';n.src=auSrc(cur+1)}}
-function loop(ts){if(!playing){last=0;return}if(!last)last=ts;const dt=(ts-last)/1000;last=ts;if(hasAU(cur)&&!AU.paused&&!AU.ended&&AU.currentTime>0)tIn=AU.currentTime;else tIn+=dt*spd;
+ [1,2].forEach(j=>{if(hasAU(cur+j))auGet(cur+j)})}
+function loop(ts){if(!playing){last=0;return}if(!last)last=ts;const dt=(ts-last)/1000;last=ts;if(AUW&&Date.now()-AUW<8000){requestAnimationFrame(loop);return}if(!AUW&&hasAU(cur)&&!AU.paused&&!AU.ended&&AU.currentTime>0)tIn=AU.currentTime;else tIn+=dt*spd;
  const d=dur(FLAT[cur]);if(tIn>=d){if(cur<FLAT.length-1){cur++;tIn=0;enter()}else{tIn=d;render();finish();return}}
  render();requestAnimationFrame(loop)}
-function play(){if(playing||!FLAT.length)return;$('pv').classList.add('focus');$('pv').classList.remove('peek');$('qpeek').textContent='문제 ▾';if(cur===FLAT.length-1&&tIn>=dur(FLAT[cur])-0.01)seek(0);$('pv').classList.remove('ended');playing=true;if(!window._snd){window._snd=1;toast('소리가 안 들리면 무음 모드와 볼륨을 확인해 주세요')}try{if(hasAU(cur)&&lastBeat===cur&&tIn<Q.au[cur]){if(!AU.src)AU.src=auSrc(cur);AU.playbackRate=spd;AU.play().catch(()=>{})}}catch(e){}$('play').textContent='❚❚';$('pon').classList.add('talk');try{pvv()&&pvv().play()}catch(e){}enter();requestAnimationFrame(loop)}
+function play(){if(playing||!FLAT.length)return;$('pv').classList.add('focus');$('pv').classList.remove('peek');$('qpeek').textContent='문제 ▾';if(cur===FLAT.length-1&&tIn>=dur(FLAT[cur])-0.01)seek(0);$('pv').classList.remove('ended');playing=true;if(!window._snd){window._snd=1;toast('소리가 안 들리면 무음 모드와 볼륨을 확인해 주세요')}try{if(hasAU(cur)&&lastBeat===cur&&tIn<Q.au[cur]){if(AUW)AU.src=SIL;AU.playbackRate=spd;AU.play().catch(()=>{})}}catch(e){}$('play').textContent='❚❚';$('pon').classList.add('talk');try{pvv()&&pvv().play()}catch(e){}enter();requestAnimationFrame(loop)}
 function pause(){playing=false;try{AU.pause()}catch(e){}$('play').textContent='▶';$('pon').classList.remove('talk');try{pvv()&&pvv().pause()}catch(e){}}
 function seek(i){$('pv').classList.remove('ended');cur=Math.max(0,Math.min(FLAT.length-1,i));tIn=0;lastBeat=-1;userScroll=0;enter();render()}
 function jumpStep(si){seek(FLAT.findIndex(f=>f.si===si));if(!playing)play()}

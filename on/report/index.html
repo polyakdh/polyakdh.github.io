@@ -93,7 +93,7 @@ async function api(o){const r=await fetch(API,{method:'POST',body:JSON.stringify
 function openAll(){try{localStorage.setItem('ponacc-br',JSON.stringify({v:3,own:1,b:BR.b,vt:BR.vt}));localStorage.setItem('ponacc-me',JSON.stringify({id:'owner',n:'원장님',g:'원장님 모드',own:1,tok:'',keys:D.keys||{},wrong:{}}))}catch(e){}location.href='../'}
 function gate(msg){$('oa').hidden=$('rf').hidden=$('lo').hidden=true;$('ttl').textContent='학생 기록';
  $('app').innerHTML=`<div class="gate"><img src="../../assets/polly-on-teach.webp" alt="" style="width:86px"><h1>원장님 확인</h1><p>원장님 비밀번호를 넣어 주세요.<br>한 번 넣으면 이 기기에서는 다시 묻지 않아요.</p>
- <input class="in" id="vc" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="예) 단어 단어 단어 00"><button class="go" id="vgo">들어가기</button><div class="err" id="ve">${esc(msg||'')}</div></div>`;
+ <input class="in" id="vc" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="원장님 비밀번호"><button class="go" id="vgo">들어가기</button><div class="err" id="ve">${esc(msg||'')}</div></div>`;
  const go=async()=>{const c=$('vc').value.trim();if(!c){$('ve').textContent='비밀번호를 넣어 주세요';return}$('vgo').disabled=true;$('vgo').textContent='확인 중…';
   let r;try{r=await api({a:'owner',pw:c})}catch(e){r={err:'net'}}
   if(!r.ok){$('ve').textContent=r.err==='locked'?`5번 틀려서 잠시 잠겼어요. ${r.min||10}분 뒤에 다시 해 주세요`:r.err==='pw'?'비밀번호가 맞지 않아요'+(r.left>0&&r.left<=3?` (${r.left}번 더 틀리면 10분 잠겨요)`:''):'연결이 안 돼요. 잠시 후 다시 눌러 주세요';$('vgo').disabled=false;$('vgo').textContent='들어가기';return}

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>명예의 전당 | 폴리아 교육그룹</title>
+<meta name="description" content="폴리아 학생들의 학교 시험 성과. 월성 · 침산 · 대천.">
+<meta property="og:title" content="명예의 전당 | 폴리아 교육그룹">
+<meta property="og:image" content="https://polyamath.co.kr/assets/og.jpg">
+<link rel="icon" href="/assets/logo.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0E1C4A;--navy2:#1C2C5D;--blue:#1F3FA8;--g0:#FFF4CC;--g1:#F1D77E;--g2:#C9A227;--g3:#8A6914;--ink:#18213F;--muted:#5E6782}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,"Noto Sans KR",sans-serif;color:var(--ink);background:#F7F3EA;line-height:1.55;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.wrap{max-width:1140px;margin:0 auto;padding:0 28px}
+/* 금속 금색 글자 */
+.metal{background:linear-gradient(180deg,#FFF8DA 0%,#F6E08F 22%,#D9B23C 46%,#A87F17 54%,#E9C966 72%,#FFF1BA 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(120,86,8,.9)}
+.metal-sh{filter:drop-shadow(0 3px 0 #5E4508) drop-shadow(0 4px 0 #3D2C05) drop-shadow(0 12px 18px rgba(14,28,74,.4))}
+.navytxt{color:var(--navy);text-shadow:0 2px 0 rgba(255,255,255,.7),0 6px 18px rgba(14,28,74,.25)}
+
+header{position:sticky;top:0;z-index:30;background:rgba(14,28,74,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(241,215,126,.25)}
+.hd{display:flex;align-items:center;justify-content:space-between;height:66px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff}
+.brand .lg{width:38px;height:38px;border-radius:10px;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(241,215,126,.5)}
+.brand .lg img{width:24px}
+.brand b{display:block;font-family:Cinzel,serif;font-weight:700;font-size:18px;letter-spacing:.2em;line-height:1}
+.brand span{font-size:10px;letter-spacing:.26em;color:rgba(255,255,255,.6)}
+.hd nav{display:flex;gap:8px}
+.hd nav a{font-size:14px;font-weight:700;color:#fff;padding:9px 16px;border:1px solid rgba(255,255,255,.22);border-radius:999px}
+.hd nav a.pri{background:linear-gradient(180deg,#F6E08F,#C9A227);border:0;color:var(--navy)}
+
+/* 무대 (배경 그림이 오면 --bg 로 교체) */
+.stage{position:relative;overflow:hidden;text-align:center;padding:64px 0 250px;min-height:860px;
+ background:url(assets/hall3_w.webp) center top/cover no-repeat,var(--bg, radial-gradient(ellipse 50% 70% at 50% 18%,#FFFFFF 0%,#F8F1DE 35%,rgba(248,241,222,0) 70%),
+   linear-gradient(90deg,#0E1C4A 0%,#1B2F73 9%,#F3ECDD 22%,#FBF8F1 50%,#F3ECDD 78%,#1B2F73 91%,#0E1C4A 100%));background-size:cover;background-position:center}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 34% 46% at 50% 42%,rgba(255,251,240,.78),rgba(255,251,240,0) 75%);z-index:1}
+.stage::after{content:"";position:absolute;inset:auto 0 0 0;height:140px;background:linear-gradient(180deg,transparent,#F7F3EA)}
+.stage .in{position:relative;z-index:2}
+.crest{width:190px;margin:0 auto;filter:drop-shadow(0 14px 22px rgba(90,60,10,.35)) drop-shadow(0 0 30px rgba(255,236,170,.55))}
+.crest img{display:block;width:100%;height:auto}
+.stars{display:flex;justify-content:center;gap:14px;color:var(--navy);font-size:20px;margin-top:-6px}
+.brandline{font-family:Pretendard,"Noto Sans KR",sans-serif;font-weight:900;font-size:56px;line-height:1.15;margin-top:14px;letter-spacing:.02em}
+.brandline .bl{display:inline-block;-webkit-text-stroke:.8px rgba(110,78,8,.8);filter:drop-shadow(0 2px 0 #7A5A0E) drop-shadow(0 8px 14px rgba(14,28,74,.28))}
+.brandline small{display:block;font-family:Cinzel,serif;font-weight:700;font-size:15px;letter-spacing:.36em;color:#7A5A10;margin-top:8px}
+.rule{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px auto 0;color:var(--g2);font-size:13px}
+.rule i{width:110px;height:2px;background:linear-gradient(90deg,transparent,var(--g2))}.rule i:last-child{transform:scaleX(-1)}
+.sub{font-family:Pretendard;font-weight:800;font-size:36px;color:var(--navy);margin-top:18px;letter-spacing:-.01em}
+h1{font-weight:900;font-size:110px;white-space:nowrap;line-height:1.05;letter-spacing:-.03em;margin-top:4px}
+h1 .n{color:var(--navy);text-shadow:0 3px 0 #fff,0 10px 24px rgba(14,28,74,.3)}
+.lead{font-weight:600;font-size:20px;color:#24305E;margin-top:16px}
+.exams{display:flex;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap}
+.exams button{background:#fff;border:1.5px solid var(--g2);color:var(--navy);font-weight:800;font-size:15px;padding:10px 22px;border-radius:999px}
+.exams button.on{background:linear-gradient(180deg,#1C2C5D,#0E1C4A);color:#F6E08F;border-color:#0E1C4A}
+
+/* 만점 시상대 */
+.podium{position:relative;z-index:3;max-width:820px;margin:-190px auto 0}
+.champ{position:relative;border-radius:28px;padding:4px;background:linear-gradient(135deg,#FFF3C4,#C9A227 25%,#7E5E12 45%,#F1D77E 62%,#B68D20 80%,#FFF3C4)}
+.champ .bd{position:relative;border-radius:24px;overflow:hidden;text-align:center;color:#fff;padding:36px 28px 34px;
+ background:linear-gradient(180deg,rgba(11,22,63,.15),rgba(11,22,63,0) 40%),url(assets/podium.webp) center bottom/cover no-repeat,#0B163F;padding-bottom:250px}
+.champ .bd::before{content:"";position:absolute;inset:10px;border:1.5px solid rgba(241,215,126,.45);border-radius:18px;pointer-events:none}
+.ribbon{display:inline-block;background:linear-gradient(180deg,#F6E08F,#C9A227);color:var(--navy);font-weight:900;font-size:15px;letter-spacing:.12em;padding:8px 22px;border-radius:999px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.champ .aw{font-weight:800;font-size:18px;color:#F6E08F;margin-top:14px}
+.champ .nm{font-weight:900;font-size:72px;line-height:1.1;margin-top:4px;letter-spacing:.04em}
+.champ .sc{font-weight:600;font-size:18px;color:rgba(255,255,255,.85)}
+.champ .score{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:6px}
+.champ .score b{font-weight:900;font-size:150px;line-height:.95;letter-spacing:-.04em}
+.champ .score span{font-weight:900;font-size:40px;color:#F1D77E;margin-bottom:16px}
+.champ .meta{margin-top:4px;font-size:14px;color:rgba(255,255,255,.7)}
+
+/* 숫자 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.st{position:relative;background:#fff;border-radius:20px;text-align:center;padding:26px 10px 24px;box-shadow:0 12px 30px rgba(14,28,74,.07);border:1.5px solid #EADCAE}
+.st b{display:block;font-weight:900;font-size:54px;line-height:1;color:var(--navy);letter-spacing:-.03em}
+.st b small{font-size:20px;color:var(--g2);margin-left:3px}
+.st span{display:block;margin-top:10px;font-size:15px;color:var(--muted);font-weight:700}
+
+.bar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:64px 0 24px}
+.bar h2{font-weight:900;font-size:38px;color:var(--navy);letter-spacing:-.02em}
+.bar h2 small{display:block;font-family:Cinzel,serif;font-weight:700;font-size:13px;letter-spacing:.34em;color:var(--g2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1.5px solid #E0D2A6;background:#fff;color:var(--navy);font-weight:800;font-size:15px;padding:9px 18px;border-radius:999px}
+.tabs button.on{background:var(--navy);border-color:var(--navy);color:#F6E08F}
+.tabs button[disabled]{opacity:.35;cursor:default}
+
+/* 학생 카드: 인스타 '성적우수상' 카드 느낌 */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.cd{position:relative;border-radius:22px;overflow:hidden;transition:transform .3s,box-shadow .3s;box-shadow:0 14px 34px rgba(14,28,74,.12)}
+.cd:hover{transform:translateY(-6px);box-shadow:0 24px 44px rgba(14,28,74,.2)}
+.cd .top{position:relative;text-align:center;padding:34px 22px 22px;background:linear-gradient(rgba(255,252,244,.62),rgba(255,252,244,.62)),url(assets/card.webp) center top/100% 135% no-repeat,#F6F1E6}
+
+.cd .aw{font-weight:700;font-size:13px;color:#56607E}
+.cd .aw b{display:block;font-weight:900;font-size:20px;color:var(--navy);margin-top:2px}
+.cd .nm{font-weight:900;font-size:46px;line-height:1.15;color:var(--navy);margin-top:10px;letter-spacing:.02em}
+.cd .sc{font-weight:700;font-size:16px;color:#3A4672}
+.cd .bot{position:relative;text-align:center;padding:14px 16px 22px;background:linear-gradient(180deg,#2747B5 0%,#1A2F86 55%,#132466 100%);color:#fff}
+.cd .bot::before{content:"";position:absolute;left:0;right:0;top:-1px;height:40px;background:linear-gradient(170deg,transparent 49%,rgba(255,255,255,.08) 50%)}
+.cd .score{display:flex;justify-content:center;align-items:flex-end;gap:4px}
+.cd .score b{font-weight:900;font-size:84px;line-height:1;letter-spacing:-.04em;background:linear-gradient(180deg,#FFFFFF 0%,#DDE6FF 60%,#B8C8F5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.cd .score span{font-weight:900;font-size:26px;color:#F1D77E;margin-bottom:10px}
+.cd .seal{width:34px;height:34px;margin:6px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,#C9D2EA 60%,#8E9BC2);display:grid;place-items:center;color:#1A2F86;font-size:16px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.cd .aw .ex{display:block}
+.cd .rk{position:absolute;top:26px;left:30px;font-family:Cinzel,serif;font-weight:900;font-size:14px;color:#8A6914}
+.cd .brn{position:absolute;top:26px;right:30px;font-size:12px;font-weight:800;color:#56607E}
+.o{display:inline-block;font-size:.78em;transform:translateY(-.06em);margin:0 .03em;opacity:.85}
+
+.cta{margin:72px 0 0;border-radius:28px;background:linear-gradient(135deg,#0E1C4A,#1F3FA8);color:#fff;padding:42px 46px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;box-shadow:0 20px 40px rgba(14,28,74,.25)}
+.cta h3{font-weight:900;font-size:30px;letter-spacing:-.02em}
+.cta p{color:rgba(255,255,255,.78);font-size:16px;margin-top:6px;font-weight:500}
+.cta .acts{display:flex;gap:8px}
+.cta a{font-weight:900;font-size:16px;padding:14px 24px;border-radius:999px}
+.cta .a1{background:linear-gradient(180deg,#F6E08F,#C9A227);color:var(--navy)}
+.cta .a2{border:1.5px solid rgba(255,255,255,.45)}
+footer{color:var(--muted);font-size:12.5px;padding:34px 0 50px;text-align:center}
+
+canvas#conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}.rv.in{opacity:1;transform:none}
+
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,1fr)}h1{font-size:84px}}
+@media(max-width:640px){
+ .stage{background:url(assets/hall2_t.webp) center top/cover no-repeat,#F3ECDD;min-height:0}
+ .champ .bd{padding-bottom:190px;background-size:auto,190% auto!important}
+ .stage::before{background:radial-gradient(ellipse 62% 40% at 50% 46%,rgba(255,251,240,.85),rgba(255,251,240,0) 80%)}
+ .cd .rk{top:20px;left:20px}.cd .brn{top:20px;right:20px}
+ .wrap{padding:0 16px}.hd{height:58px}.hd nav a:not(.pri){display:none}
+ .stage{padding:40px 0 170px}.crest{width:130px}
+ .brandline{font-size:36px}.brandline small{font-size:11px;letter-spacing:.28em}.rule i{width:60px}
+ .sub{font-size:22px;margin-top:12px}h1{font-size:44px;letter-spacing:-.04em}.lead{font-size:14px;padding:0 14px;word-break:keep-all}
+ .podium{margin-top:-140px}.champ .bd{padding:28px 16px 26px}.champ .nm{font-size:50px}.champ .score b{font-size:104px}.champ .score span{font-size:28px}
+ .stats{gap:8px;margin-top:28px}.st{padding:18px 4px;border-radius:14px}.st b{font-size:36px}.st b small{font-size:14px}.st span{font-size:12px}
+ .bar{margin:44px 0 16px}.bar h2{font-size:28px}
+ .cd .aw .ex{display:none}.cd .top{padding-top:34px!important}
+ .cards{gap:12px}.cd .top{padding:22px 8px 14px}.cd .aw b{font-size:15px}.cd .nm{font-size:32px}.cd .sc{font-size:13px}.cd .score b{font-size:58px}.cd .score span{font-size:20px}
+ .cta{padding:28px 22px;margin-top:52px}.cta h3{font-size:22px}.cta .acts{width:100%}.cta a{flex:1;text-align:center;font-size:14.5px}
+}
+@media (prefers-reduced-motion:reduce){canvas#conf{display:none}}
+
+/* v2: 흰 대리석 + 남색 */
+h1 .metal{padding:0 .06em 0 .02em;margin-right:-.06em}
+.stage::before{background:radial-gradient(ellipse 40% 50% at 50% 48%,rgba(255,255,255,.75),rgba(255,255,255,0) 78%)}
+.crest{width:200px;filter:drop-shadow(0 16px 20px rgba(14,28,74,.38))}
+.brandline .bl{color:var(--navy);-webkit-text-stroke:0;filter:none}
+.brandline small{color:#8A6914}
+.lead{font-size:24px;font-weight:700;color:var(--navy);margin-top:24px}
+@media(max-width:640px){
+ .stage::before{background:radial-gradient(ellipse 66% 44% at 50% 46%,rgba(255,255,255,.8),rgba(255,255,255,0) 80%)}
+ .crest{width:128px}.lead{font-size:16px;margin-top:16px;padding:0 30px;text-wrap:balance}
+ .champ .bd{padding-bottom:200px;background-size:auto,cover!important}
+ .cd .aw{padding-top:6px}
+}
+
+/* 똑같은 크기 시상대 카드 */
+.stage{min-height:0;padding-bottom:150px}
+.bar{margin-top:36px}
+.eqs{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.eq{width:calc((100% - 40px)/3);border-radius:22px;padding:3px;background:linear-gradient(135deg,#FFF3C4,#C9A227 25%,#7E5E12 45%,#F1D77E 62%,#B68D20 80%,#FFF3C4);box-shadow:0 14px 34px rgba(14,28,74,.2)}
+.eq .bd{position:relative;height:100%;border-radius:19px;overflow:hidden;text-align:center;color:#fff;padding:26px 14px 84px;background:linear-gradient(180deg,rgba(11,22,63,.1),rgba(11,22,63,0) 40%),url(assets/podium.webp) center bottom/cover no-repeat,#0B163F}
+.eq .bd::before{content:"";position:absolute;inset:8px;border:1px solid rgba(241,215,126,.45);border-radius:13px;pointer-events:none}
+.eq .ribbon{font-size:13px;padding:6px 16px;letter-spacing:.04em}
+.eq .nm{font-weight:900;font-size:46px;line-height:1.15;margin-top:12px;letter-spacing:.03em}
+.eq .sc{font-weight:700;font-size:15px;color:rgba(255,255,255,.92)}
+.eq .score{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-top:12px}
+.eq .score b{font-weight:900;font-size:88px;line-height:.95;letter-spacing:-.04em;padding:0 .04em}
+.eq .score span{font-weight:900;font-size:26px;color:#F1D77E;margin-bottom:9px}
+.eq .meta{position:relative;margin-top:50px;font-size:16px;font-weight:700;color:#F6E08F}
+.lv{display:flex;align-items:center;justify-content:center;gap:16px;font-weight:900;font-size:28px;color:var(--navy);margin:48px 0 22px}
+.lv i{width:90px;height:2px;background:linear-gradient(90deg,transparent,#C9A227)}.lv i:last-child{transform:scaleX(-1)}
+.bar+#list .lv:first-child{margin-top:8px}
+.eq .sj{font-weight:600;font-size:14px;color:#F6E08F;margin-top:1px}
+@media(max-width:640px){.lv{font-size:22px;margin:34px 0 16px}.lv i{width:56px}.eq .sj{font-size:12px;letter-spacing:-.02em}}
+@media(max-width:960px){.eq{width:calc((100% - 20px)/2)}}
+@media(max-width:640px){
+ .stage{padding-bottom:90px}.bar{margin-top:20px}
+ .eqs{gap:12px}.eq{width:calc((100% - 12px)/2);border-radius:18px}.eq .bd{border-radius:15px;padding:20px 6px 64px}
+ .eq .bd::before{inset:6px;border-radius:10px}
+ .eq .ribbon{font-size:11px;padding:4px 10px}.eq .nm{font-size:32px;margin-top:10px}.eq .sc{font-size:12.5px}
+ .eq .score{margin-top:10px}.eq .score b{font-size:60px}.eq .score span{font-size:19px;margin-bottom:6px}.eq .meta{font-size:13px;margin-top:34px}
+}
+.more{font-weight:600;font-size:17px;color:#3A4672;margin-top:6px}
+@media(max-width:640px){.more{font-size:14.5px;margin-top:4px}}
+.nm i.m{display:inline-flex;gap:.06em;margin-left:.1em;vertical-align:-.09em}
+.nm i.m svg{width:.74em;height:.74em;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <a class="brand" href="/"><span class="lg"><img src="/assets/logo.png" alt="폴리아"></span><span><b>POLYA</b><span>EDUCATION GROUP</span></span></a>
+  <nav><a href="/">홈</a><a href="/analysis/">출제 분석</a><a class="pri" href="/#admission">상담 신청</a></nav>
+</div></header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="ng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6CF"/><stop offset=".5" stop-color="#EBC95F"/><stop offset="1" stop-color="#B98A1E"/></linearGradient></svg>
+<section class="stage" id="stage">
+  <canvas id="conf"></canvas>
+  <div class="wrap in">
+    <div class="crest"><img src="assets/shield2.webp" alt="폴리아 황금 방패"></div>
+    <div class="brandline"><span class="bl">폴리아 수학</span><small>POLYA MATHEMATICS</small></div>
+    <div class="rule"><i></i>◆<i></i></div>
+    <div class="sub" id="sub">2026년 2학기</div>
+    <h1><span class="n">기말</span> <span class="metal metal-sh">성적우수자</span></h1>
+    <p class="lead">멋진 결과를 만들어낸 여러분을 진심으로 축하합니다!</p>
+    <div class="exams" id="exams"></div>
+  </div>
+</section>
+
+
+<main class="wrap">
+  <div class="bar">
+    <div><h2><small>HALL OF HONOR</small>명예의 전당</h2><p class="more">더 많은 폴리아 우수 학생들이 곧 추가됩니다.</p></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div id="list"></div>
+  <section class="cta rv">
+    <div><h3>다음 명예의 전당, 우리 아이 차례입니다</h3><p>학교별 출제 분석과 직전보강으로 시험을 함께 준비합니다.</p></div>
+    <div class="acts"><a class="a1" href="/#admission">입학 상담 신청</a><a class="a2" href="/analysis/">출제 분석 보기</a></div>
+  </section>
+</main>
+<footer>학생 정보는 학부모 동의를 받아 이름은 성만 표시해 싣습니다 · © POLYA EDUCATION GROUP</footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+var EX=(window.HONOR_EXAMS||[]).map(function(e){return{title:e.title,S:(e.students||[]).filter(function(s){return s.consent===true}).sort(function(a,b){return (a.rank||9)-(b.rank||9)||(b.score||0)-(a.score||0)})}});
+var BR={wd:'월성·대천',chimsan:'침산'};
+var ex=0,br='';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var HT='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#ng)" stroke="#7E5E12" stroke-width=".6" d="M12 21.2C5.2 16.4 1.6 12.7 1.6 8.3 1.6 5 4.1 2.7 7 2.7c2 0 3.9 1.1 5 2.9 1.1-1.8 3-2.9 5-2.9 2.9 0 5.4 2.3 5.4 5.6 0 4.4-3.6 8.1-10.4 12.9z"/><path d="M5 8.2c.1-1.7 1.1-2.7 2.5-2.8" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round"/></svg>';
+function nm(n){var k=(String(n).match(/○/g)||[]).length;return esc(String(n).replace(/○/g,''))+(k?'<i class="m" role="img" aria-label="이름 가림">'+new Array(k+1).join(HT)+'</i>':'')}
+function render(){
+  var E=EX[ex];if(!E)return;
+  var m=E.title.match(/(\d{4})\s*(\d)학기\s*(기말|중간)/);
+  if(m){document.getElementById('sub').textContent=m[1]+'년 '+m[2]+'학기';document.querySelector('h1 .n').textContent=m[3]}
+  document.getElementById('exams').innerHTML=EX.length>1?EX.map(function(e,i){return '<button class="'+(i===ex?'on':'')+'" data-i="'+i+'">'+esc(e.title)+'</button>'}).join(''):'';
+  var has={};E.S.forEach(function(s){has[s.branch]=1});
+  document.getElementById('tabs').innerHTML=[['','전체']].concat(Object.keys(BR).map(function(k){return[k,BR[k]]})).map(function(b){return '<button class="'+(b[0]===br?'on':'')+'" data-b="'+b[0]+'"'+(b[0]&&!has[b[0]]?' disabled':'')+'>'+b[1]+'</button>'}).join('');
+  var S=E.S.filter(function(s){return !br||s.branch===br});
+  function card(s){var v=s.rank?s.rank:s.score,u=s.rank?'등급':'점';
+    return '<div class="eq rv"><div class="bd"><span class="ribbon">★ 성적우수상 ★</span><div class="nm">'+nm(s.name)+'</div><div class="sc">'+esc(s.school)+' '+s.grade+'학년</div><div class="sj">'+esc(s.subject)+'</div><div class="score"><b class="metal metal-sh">'+v+'</b><span>'+u+'</span></div><div class="meta">폴리아 '+BR[s.branch]+'</div></div></div>'}
+  document.getElementById('list').innerHTML=S.length?[['고','고등부'],['중','중등부'],['초','초등부']].map(function(g){
+    var L=S.filter(function(s){return s.level===g[0]});
+    return L.length?'<h3 class="lv"><i></i>'+g[1]+'<i></i></h3><div class="eqs">'+L.map(card).join('')+'</div>':''}).join('')
+   :'<p style="text-align:center;color:#888;padding:60px 0">이 지점의 명예의 전당을 준비하고 있습니다.</p>';
+  obs();
+}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+function obs(){document.querySelectorAll('.rv:not(.in)').forEach(function(el){io.observe(el)})}
+document.getElementById('exams').addEventListener('click',function(e){var b=e.target.closest('button');if(b){ex=+b.dataset.i;render()}});
+document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled){br=b.dataset.b;render()}});
+render();
+var c=document.getElementById('conf'),x=c.getContext('2d'),P=[],W,H;
+function rs(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight}rs();addEventListener('resize',rs);
+for(var i=0;i<(innerWidth<700?26:60);i++)P.push({x:Math.random(),y:Math.random(),s:5+Math.random()*8,v:.2+Math.random()*.4,r:Math.random()*6.28,w:.01+Math.random()*.03,c:['#F6E08F','#E2BE55','#C9A227','#FFF4CC'][i%4]});
+(function f(){x.clearRect(0,0,W,H);P.forEach(function(p){p.y+=p.v/H*3;p.r+=p.w;if(p.y>1.05){p.y=-.05;p.x=Math.random()}
+ x.save();x.translate(p.x*W+Math.sin(p.r)*14,p.y*H);x.rotate(p.r);x.scale(1,Math.abs(Math.cos(p.r*1.7))+.15);x.globalAlpha=.85;
+ var gr=x.createLinearGradient(-p.s/2,0,p.s/2,0);gr.addColorStop(0,p.c);gr.addColorStop(.5,'#FFFBE6');gr.addColorStop(1,p.c);x.fillStyle=gr;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});requestAnimationFrame(f)})();
+})();
+</script>
+</body>
+</html>

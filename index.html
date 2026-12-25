@@ -726,6 +726,18 @@ body.winter .w-badge{display:inline-flex!important}
 @keyframes ponWave{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg)}20%{transform:rotate(6deg)}30%{transform:rotate(-4deg)}40%{transform:rotate(0)}}
 @media (max-width:860px){.pon-btn{height:34px;padding:0 12px 0 42px;font-size:13px}.pon-btn b{font-size:13px}.pon-btn small{display:none}.pon-btn img{width:44px}}
 @media (prefers-reduced-motion:reduce){.pon-btn img{animation:none}}
+/* 명예의 전당 배너 */
+.honor-band{display:flex;align-items:center;gap:26px;margin-top:18px;padding:20px 34px;border-radius:var(--r-lg);border:1px solid #D9BC62;background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.72) 22%,rgba(255,255,255,.72) 70%,rgba(255,255,255,.1)),url(/honor/assets/hall3_w.webp) center 42%/cover;color:var(--navy);text-decoration:none;transition:transform .2s,box-shadow .2s}
+.honor-band:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(28,44,93,.16)}
+.honor-band img{width:84px;height:auto;flex:none;margin-left:7%;filter:drop-shadow(0 6px 8px rgba(14,28,74,.3))}
+.hb-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hb-tx small{font-size:12px;font-weight:700;letter-spacing:.2em;color:#7A5A10}
+.hb-tx b{font-size:26px;font-weight:800;line-height:1.25}
+.hb-tx b i{font-style:normal;color:#8F6A0C}
+.hb-tx em{font-style:normal;font-size:15px;color:#3A4672}
+.hb-go{flex:none;margin-right:6%;background:var(--navy);color:#fff;font-weight:700;font-size:15px;padding:13px 22px;border-radius:999px}
+@media(max-width:860px){.honor-band{gap:14px;padding:16px;margin-top:12px;flex-wrap:wrap;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.7)),url(/honor/assets/hall3_w.webp) center 42%/cover}
+ .honor-band img{width:58px;margin-left:0}.hb-tx b{font-size:20px}.hb-tx em{font-size:13px}.hb-tx small{font-size:11px}.hb-go{width:100%;margin:0;text-align:center;padding:11px}}
 </style>
 </head>
 <body>
@@ -750,7 +762,7 @@ body.winter .w-badge{display:inline-flex!important}
   <div class="wrap">
     <a class="brand" href="#top"><img src="assets/logo.png" alt="폴리아 로고"><div><b>POLYA</b><span>EDUCATION GROUP</span></div></a>
     <nav id="nav"><ul>
-      <li class="w-only"><a href="#winter">겨울특강</a></li><li><a href="/analysis/">출제 분석</a></li>
+      <li class="w-only"><a href="#winter">겨울특강</a></li><li><a href="/analysis/">출제 분석</a></li><li class="nav-staff"><a href="/honor/">명예의 전당</a></li>
       <li><a href="#system">폴리아</a></li>
       <li><a href="#branches">지점 안내</a></li>
       
@@ -833,6 +845,11 @@ body.winter .w-badge{display:inline-flex!important}
     <span class="lb-tx"><small>PARENTS LINK</small><b>상담 · 시간표 · 시험 일정을 한 곳에서</b><em>카카오톡 상담, 블로그, 설명회까지 휴대폰으로 바로 확인하세요.</em></span>
     <span class="lb-go">학부모 바로가기 →</span>
   </a></div>
+  <div class="wrap"><a class="honor-band reveal" href="/honor/">
+    <img src="/honor/assets/shield2.webp" alt="" loading="lazy">
+    <span class="hb-tx"><small>HALL OF HONOR</small><b>2학기 기말 <i>성적우수자</i></b><em>멋진 결과를 만들어낸 학생들을 소개합니다.</em></span>
+    <span class="hb-go">명예의 전당 보기 →</span>
+  </a></div>
   <div class="ticker" aria-label="모집 안내">
     <div class="track" id="tickTrack">
       <div class="it"><span class="tag">상시</span>입학테스트 상시 접수 · 초등 ~ 고등</div>
@@ -840,6 +857,7 @@ body.winter .w-badge{display:inline-flex!important}
       <div class="it"><span class="tag g">시험 대비</span>학교별 직전보강 · 기말고사 대비</div>
       <div class="it"><span class="tag">지역</span>월성 · 침산 · 대천 · 초등부터 고등까지</div>
       <a class="it" href="/analysis/"><span class="tag s">학교 분석</span>2학기 기말 학교별 적중 문항 공개 →</a>
+      <a class="it" href="/honor/"><span class="tag g">명예의 전당</span>2학기 기말 성적우수자 소개 →</a>
     </div>
   </div>
 </div>

@@ -80,6 +80,7 @@ input,select,button{font:inherit}
 .lk.shut{border:2px solid var(--alert)}.lk.shut b{color:var(--alert)}.lk.open{border:2px solid var(--up)}.lk.open b{color:var(--up)}
 .lk .ab{min-height:42px;font-weight:700}.lk .tm{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lk .tm input{border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;background:#fff;color:var(--ink)}
 .hb{white-space:nowrap}.hd .t2{white-space:nowrap}@media(max-width:560px){.hd .t1{display:none}.hd{gap:6px}.hd .t2{font-size:15px}.hb{padding:7px 7px;font-size:12px}}
+.brs{display:flex;gap:6px;margin-bottom:12px}.brs button{flex:1;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer}.brs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .tag.hold{background:#FBE1DC;color:var(--alert)}
 </style></head>
 <body>
@@ -103,13 +104,16 @@ function gate(msg){$('oa').hidden=$('rf').hidden=$('lo').hidden=true;$('ttl').te
  const go=async()=>{const c=$('vc').value.trim();if(!c){$('ve').textContent='비밀번호를 넣어 주세요';return}$('vgo').disabled=true;$('vgo').textContent='확인 중…';
   let r;try{r=await api({a:'owner',pw:c})}catch(e){r={err:'net'}}
   if(!r.ok){$('ve').textContent=r.err==='locked'?`5번 틀려서 잠시 잠겼어요. ${r.min||10}분 뒤에 다시 해 주세요`:r.err==='pw'?'비밀번호가 맞지 않아요'+(r.left>0&&r.left<=3?` (${r.left}번 더 틀리면 10분 잠겨요)`:''):'연결이 안 돼요. 잠시 후 다시 눌러 주세요';$('vgo').disabled=false;$('vgo').textContent='들어가기';return}
-  BR={b:r.b,vt:r.vt};LS.set('br',JSON.stringify(BR));load(true)};
+  BR={b:r.b,vt:r.vt,all:(r.all||[]).length>1?r.all:undefined};LS.set('br',JSON.stringify(BR));load(true)};
  $('vgo').onclick=go;$('vc').onkeydown=e=>{if(e.key==='Enter')go()};$('vc').oninput=()=>$('ve').textContent='';$('vc').focus()}
-async function load(first){$('rf').innerHTML='<span class="spin"></span>';
- try{const r=await api({a:'report'});if(!r.ok){if(r.err==='vt'){LS.del('br');BR=null;gate('비밀번호가 바뀌었어요. 새 비밀번호를 넣어 주세요');return}throw r.err}
+/* 한 비밀번호로 두 지점을 보는 원장님: 지점 바꾸기 */
+function brBar(){return BR&&BR.all?`<div class="brs">${BR.all.map(x=>`<button class="${x.b===BR.b?'on':''}" data-br="${esc(x.b)}">${esc(x.b)}</button>`).join('')}</div>`:''}
+function bindBr(){document.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>{const x=BR.all.find(y=>y.b===b.dataset.br);if(!x||x.b===BR.b)return;BR.b=x.b;BR.vt=x.vt;LS.set('br',JSON.stringify(BR));D=null;S={ex:S.ex,g:'전체',f:'',q:'',open:{}};$('ttl').textContent='학생 기록 · '+x.b;$('app').innerHTML=brBar()+'<div class="empty">불러오는 중…</div>';bindBr();load(true)})}
+async function load(first){const vt=BR.vt;$('rf').innerHTML='<span class="spin"></span>';
+ try{const r=await api({a:'report'});if(!BR||BR.vt!==vt)return;if(!r.ok){if(r.err==='vt'){LS.del('br');BR=null;gate('비밀번호가 바뀌었어요. 새 비밀번호를 넣어 주세요');return}throw r.err}
   D=r;$('oa').hidden=$('rf').hidden=$('lo').hidden=false;$('ttl').textContent='학생 기록 · '+(r.branch||BR.b);
   const ex=exList();if(!S.ex||!ex.find(e=>e.id===S.ex))S.ex=(ex[0]||{}).id||'';render()}
- catch(e){if(first)$('app').innerHTML='<div class="empty">기록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</div>'}
+ catch(e){if(first&&BR&&BR.vt===vt){$('app').innerHTML=brBar()+'<div class="empty">기록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</div>';$('rf').hidden=$('lo').hidden=false;bindBr()}}
  finally{$('rf').textContent='새로고침'}}
 function exList(){const o=[];String(D.exlist||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>{const [id,n,g]=s.split(':');o.push({id,n:+n||30,g:g||''})});
  Object.keys(D.exams||{}).forEach(id=>{if(!o.find(e=>e.id===id))o.push({id,n:30,g:''})});return o}
@@ -149,7 +153,7 @@ function render(){const ex=exList(),cur=ex.find(e=>e.id===S.ex)||{n:30},all=peop
  let list=inG.filter(x=>!S.f||(S.f==='todo'?(x.k==='no'||x.k==='mid'):S.f==='ok'?x.k==='ok':S.f==='op'?x.opened:true)).filter(x=>!S.q||x.n.indexOf(S.q)>=0);
  const rank={no:0,mid:1,na:2,ok:3};list.sort((a,b)=>(a.st==='새 학생'?-1:0)-(b.st==='새 학생'?-1:0)||rank[a.k]-rank[b.k]||a.g.localeCompare(b.g,'ko')||a.n.localeCompare(b.n,'ko'));
  const card=(f,l,v,cls)=>`<button class="card ${cls||''} ${S.f===f?'on':''}" data-f="${f}"><div class="l">${l}</div><div class="v">${v}명</div></button>`;
- $('app').innerHTML=`<div class="bar"><select id="ex">${ex.map(e=>`<option value="${esc(e.id)}" ${e.id===S.ex?'selected':''}>${esc((EXT[e.id]||{}).title||e.id)}</option>`).join('')}</select>
+ $('app').innerHTML=brBar()+`<div class="bar"><select id="ex">${ex.map(e=>`<option value="${esc(e.id)}" ${e.id===S.ex?'selected':''}>${esc((EXT[e.id]||{}).title||e.id)}</option>`).join('')}</select>
   <div class="chips">${gs.map(g=>`<button class="chip ${g===S.g?'on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>
  ${lockH()}
  <div class="cards">${card('','등록 학생',c.reg)}${card('op','해설 연 학생',c.op)}${card('ok','틀린 것 다 들음',c.ok)}${card('todo','아직 덜 들음',c.no,'red')}</div>
@@ -164,7 +168,7 @@ function render(){const ex=exList(),cur=ex.find(e=>e.id===S.ex)||{n:30},all=peop
  $('sq').oninput=e=>{S.q=e.target.value.trim();const p=e.target.selectionStart;render();const i=$('sq');i.focus();i.setSelectionRange(p,p)};
  if($('tgo'))$('tgo').onclick=()=>{S.showOut=!S.showOut;render()};
  document.querySelectorAll('.row[data-id]').forEach(r=>r.onclick=e=>{if(e.target.closest('.det'))return;S.open[r.dataset.id]=!S.open[r.dataset.id];render()});
- bindDet();bindLock()}
+ bindDet();bindLock();bindBr()}
 function rowH(x,n){const pill=x.k==='na'?'<span class="pill p-na">번호 없음</span>':`<span class="pill p-${x.k==='ok'?'ok':x.k==='mid'?'mid':'no'}">${x.ok} / ${x.w.length}${x.k==='ok'?' ✔':''}</span>`;
  const tag=x.st==='새 학생'?'<span class="tag new">새 학생</span>':(x.st==='퇴원'||x.st==='차단')?`<span class="tag out">${esc(x.st)}</span>`:'';
  return `<div class="row" data-id="${esc(x.id)}"><div class="nm">${esc(x.n)}<small>${esc(x.g)}</small>${tag}${lockNow().no.indexOf(x.id)>=0?'<span class="tag hold">해설 잠금</span>':''}</div>

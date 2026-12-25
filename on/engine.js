@@ -165,8 +165,8 @@ function wire(){
  $('spd').onclick=()=>$('spdm').classList.toggle('hide');
  $('bdmode').onclick=()=>{boardLight=!boardLight;LSG.set('light',boardLight);$('board').classList.toggle('light',boardLight)};
  $('zbtn').onclick=e=>{e.stopPropagation();const f=$('fig');f.classList.toggle('big');$('zbtn').textContent=f.classList.contains('big')?'✕ 닫기':'⤢ 크게'};
- $('qbox').onclick=()=>{$('qbox').classList.toggle('op');if($('pv').classList.contains('peek')&&!$('qbox').classList.contains('op')){$('pv').classList.remove('peek');$('qpeek').textContent='문제 ▾'}};
- $('qpeek').onclick=e=>{e.stopPropagation();const on=$('pv').classList.toggle('peek');$('qbox').classList.toggle('op',on);$('qpeek').textContent=on?'문제 ▴':'문제 ▾'};
+ $('qbox').onclick=()=>{$('qbox').classList.toggle('op');if($('pv').classList.contains('peek')&&!$('qbox').classList.contains('op')){$('pv').classList.remove('peek');$('qpeek').textContent='문제 ▾'}render()};
+ $('qpeek').onclick=e=>{e.stopPropagation();const on=$('pv').classList.toggle('peek');$('qbox').classList.toggle('op',on);$('qpeek').textContent=on?'문제 ▴':'문제 ▾';render()};
  $('rew').onclick=()=>{hideSum();seek(0);play()};
  $('sumbtn').onclick=showSum;$('finx').onclick=hideSum;$('fin').onclick=e=>{if(e.target.id==='fin')hideSum()};
  $('nextq2').onclick=goNext;$('nextq').onclick=()=>{hideSum();goNext()};

@@ -224,6 +224,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #pwmsg{min-height:18px;margin-top:8px;font-size:13.5px;color:#ffb3a3;text-align:center}
 @media (max-width:380px){.gbtns{grid-template-columns:repeat(3,1fr)}}
 #bpw::placeholder{font-size:14px;letter-spacing:0;font-weight:500}
+/* 재생 중 문제 펼치기: 덮지 않고 그림·판서가 아래로 내려가 한 화면에 모두 보임 */
+@media (max-width:999px){
+ .pv.focus.peek .qbox{position:relative;top:auto;margin:4px 12px 0;max-height:34vh!important;overflow-y:auto;box-shadow:none;padding:9px 12px 24px;font-size:13.5px;line-height:1.55;flex:none;transition:none}
+}
+@media (max-width:999px) and (orientation:portrait),(max-width:999px) and (min-height:601px){
+ .pv.focus.peek .stage{grid-template-rows:minmax(0,44%) minmax(0,1fr);gap:6px;padding-top:6px}
+}
+@media (orientation:landscape) and (max-height:600px){
+ .pv.peek{grid-template-rows:auto auto minmax(0,1fr) auto}
+ .pv.peek .qbox,.pv.focus.peek .qbox{display:block;position:relative;top:auto;left:auto;right:auto;grid-column:1;grid-row:2;margin:6px 0 0 10px;max-height:40vh!important;overflow-y:auto;font-size:12.5px;line-height:1.5;padding:7px 10px 22px;box-shadow:none;transition:none;align-self:start;height:auto;min-height:0}
+ .pv.peek .fig{grid-row:3}.pv.peek .board{grid-row:2/4}.pv.peek .cap,.pv.peek .endbar,.pv.peek .ctl{grid-row:4}
+ .pv.nofig.peek .qbox{grid-column:1}.pv.nofig.peek .board{grid-column:2}
+}
+@media (max-width:999px){.pv.focus.peek .pins,.pv.peek .pins{display:none}.pv.focus.peek .ptop .meta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pv.focus.peek .pon.vid,.pv.focus.peek .pon{width:60px;height:60px}.pv.focus.peek .zbtn{font-size:11px;padding:4px 7px;right:6px;top:6px}}
 </style></head>
 <body>
 <div class="bgfx"></div>
@@ -267,7 +281,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  <div class="spdm glass hide" id="spdm"></div>
  <div class="fin hide" id="fin"><div class="finb glass"><button class="finx" id="finx">✕</button><img id="finImg" src="polly/cheer_1.webp" alt=""><video class="vid" id="finVid" data-mp4="polly/cheer.mp4" data-webm="polly/cheer.webm" muted loop playsinline style="width:150px;height:150px;margin-top:-90px"></video><h3 id="finh">해설 끝!</h3><div class="key" id="fkey"></div><div class="fb"><button class="s" id="rew">처음부터 다시</button><button class="btnP" id="nextq">다음 →</button></div></div></div>
 </div>
-<script src="engine.js?v=5"></script>
+<script src="engine.js?v=1225a"></script>
 <script>(function(){var b=document.getElementById('fsb'),d=document,el=d.documentElement;if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return;b.style.display='';
 function on(){return d.fullscreenElement||d.webkitFullscreenElement}function upd(){b.textContent=on()?'⛶ 나가기':'⛶ 전체'}
 b.onclick=function(e){e.stopPropagation();try{if(on()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){b.textContent='⛶ 안 됨'})}}catch(x){b.textContent='⛶ 안 됨'}};

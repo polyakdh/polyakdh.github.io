@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const QS=new URLSearchParams(location.search);
 const TID=QS.get('t')||'';
-const BASE=TID?`t/${TID}/`:'';
+let BASE=TID?`t/${TID}/`:'';   /* 시험지 파일을 다른 저장소에 두면 서버가 알려 준 주소로 바뀜(setBase) */
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem('pon4-'+TID+'-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('pon4-'+TID+'-'+k,JSON.stringify(v))}catch(e){}}};
 const LSG={get:k=>{try{return JSON.parse(localStorage.getItem('pon4-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('pon4-'+k,JSON.stringify(v))}catch(e){}}};
 const C={pur:'#a78bfa',tea:'#34d399',ora:'#ff9f5a',pin:'#f472b6',blu:'#60a5fa',yel:'#ffd66b',red:'#ff6b6b',sky:'#7dd3fc'};
@@ -12,8 +12,8 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 function loadQ(n){if(PON.Q[n])return Promise.resolve(PON.Q[n]);return new Promise((ok,no)=>{(W[n]=W[n]||[]).push(ok);loadEnc(BASE+'q'+String(n).padStart(2,'0')+'.js').catch(()=>no(n))})}
 
 /* ── 수식 표기 ── */
-const MF=s=>{let p;do{p=s;s=s.replace(/√\{([^{}|]+)\}/g,'<span class="rt"><svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5L3 11L6.2 19.3L10 0.7"/></svg><span class="rad">$1</span></span>').replace(/\{([^{}|]+)\|([^{}|]+)\}/g,'<span class="fr"><span class="nu">$1</span><span class="de">$2</span></span>')}while(s!==p);return s};
-const NOIT=new Set(['cm','km','mm','cos','sin','tan','kg','mL']);
+const MF=s=>{let p;do{p=s;s=s.replace(/∑_\{([^{}]+)\}\^\{([^{}]+)\}/g,'<span class="sg"><span class="sgt">$2</span><span class="sgm">∑</span><span class="sgb">$1</span></span>').replace(/\^\{([^{}]+)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]+)\}/g,'<sub>$1</sub>').replace(/√\[([0-9a-z]+)\]\{([^{}|]+)\}/g,'<span class="rt rn"><span class="ri">$1</span><svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5L3 11L6.2 19.3L10 0.7"/></svg><span class="rad">$2</span></span>').replace(/√\{([^{}|]+)\}/g,'<span class="rt"><svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5L3 11L6.2 19.3L10 0.7"/></svg><span class="rad">$1</span></span>').replace(/\{([^{}|]+)\|([^{}|]+)\}/g,'<span class="fr"><span class="nu">$1</span><span class="de">$2</span></span>')}while(s!==p);return s};
+const NOIT=new Set(['cm','km','mm','cos','sin','tan','kg','mL','log','lim','max','min']);
 const ITV=(t,cls)=>t.replace(/(^|[^A-Za-z])([a-z]{1,3})(?![A-Za-z])/g,(m,a,w)=>NOIT.has(w)?m:a+(cls?`<span class="v">${w}</span>`:`<i>${w}</i>`));
 const OUT=(s,f)=>s.split(/(<[^>]+>)/).map((p,i)=>i%2?p:f(p)).join('');
 const OV=s=>OUT(s,t=>t.replace(/(^|[^A-Za-z△∠□])([A-Z]{2})(?![A-Za-z(])/g,'$1<span class="ov2">$2</span>'));
@@ -45,7 +45,7 @@ function mkG(){const g={pts:{},s:'',bb:[1e9,1e9,-1e9,-1e9],rot:0,sc:40,ox:0,oy:0
   lead(a,b,o={}){return G.leadPx(P(a),P(b),o)},
   leadPx(p,q,o={}){const dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,e=[q[0]-ux*(o.gap||5),q[1]-uy*(o.gap||5)],h=6,c=o.col||'#60a5fa';add(...p);
    g.s+=`<g${mk(o)} opacity="${o.op||.85}"><line x1="${f2(p[0])}" y1="${f2(p[1])}" x2="${f2(e[0]-ux*h*.6)}" y2="${f2(e[1]-uy*h*.6)}" stroke="${c}" stroke-width="${o.w||1}"/><path d="M${f2(e[0])} ${f2(e[1])}L${f2(e[0]-ux*h-uy*h*.45)} ${f2(e[1]-uy*h+ux*h*.45)}L${f2(e[0]-ux*h+uy*h*.45)} ${f2(e[1]-uy*h-ux*h*.45)}Z" fill="${c}"/></g>`;return G},
-  itx(t){if(/[가-힣<&]/.test(t))return t;return t.replace(/[a-z]+/g,w=>/^(cm|km|mm|kg|mL|cos|sin|tan|log)$/.test(w)?w:`<tspan font-family="KaTeX_Math,serif" font-style="italic">${w}</tspan>`)},
+  itx(t){if(/[가-힣<&]/.test(t))return t;t=t.replace(/[a-z]+/g,w=>/^(cm|km|mm|kg|mL|cos|sin|tan|log)$/.test(w)?w:`<tspan font-family="KaTeX_Math,serif" font-style="italic">${w}</tspan>`);return t.replace(/\^\{([^{}]+)\}/g,'<tspan dy="-.45em" font-size="70%">$1</tspan><tspan dy=".45em"> </tspan>').replace(/_\{([^{}]+)\}/g,'<tspan dy=".3em" font-size="70%">$1</tspan><tspan dy="-.3em"> </tspan>')},
   mt(x,y,t,o={}){const fs=o.fs||15,col=o.col||'#fff',bw=o.b?' font-weight="700"':'';t=t.replace(/⅓/g,'1/3').replace(/⅔/g,'2/3');
    const cw=c=>/[0-9]/.test(c)?.52:/[=+−]/.test(c)?.78:/[a-z]/.test(c)?.5:.6,sw=s=>[...s].reduce((a,c)=>a+cw(c),0);
    const tx=(x0,bl,s,f)=>{const it=/^[a-z]+$/.test(s);return `<text x="${f2(x0)}" y="${f2(bl)}" fill="${col}" font-size="${f2(f)}" font-family="${it?'KaTeX_Math':'KaTeX_Main'},serif"${it?' font-style="italic"':''}${bw} text-anchor="start">${it?s:G.itx(s)}</text>`};
@@ -79,24 +79,26 @@ function mkG(){const g={pts:{},s:'',bb:[1e9,1e9,-1e9,-1e9],rot:0,sc:40,ox:0,oy:0
 /* ── 화면 ── */
 let Q=null,QN=0,STEPS=[],FLAT=[],HL={},MK={},MKO={};
 let wrong=new Set(),heard=new Set();
+const LB=n=>{const E=PON.EX;return E&&E.lab2?E.lab2[n-1]:n},LS1=n=>{const E=PON.EX;return E&&E.lab?E.lab[n-1]:n};
 function grid(){const EX=PON.EX;const ch=EX.choice||21;[['g1',1,ch],['g2',ch+1,EX.n]].forEach(([id,a,b])=>{let h='';for(let i=a;i<=b;i++)h+=`<button class="q ${wrong.has(i)?'x':''} ${heard.has(i)?'done':''}" data-i="${i}"><small>${i}</small><b>${EX.ans[i-1]}</b>${(EX.hard||[]).includes(i)?'<span class="lv" style="background:#ffb547"></span>':''}</button>`;$(id).innerHTML=h});
+ if(EX.secs){$('s1').textContent='틀린 번호를 눌러 주세요';$('s2').parentNode.classList.add('hide');$('g2').innerHTML='';let h='';EX.secs.forEach(c=>{h+=`<div class="gh">${c.t}</div>`;for(let i=c.a;i<=c.b;i++)h+=`<button class="q ${wrong.has(i)?'x':''} ${heard.has(i)?'done':''}" data-i="${i}"><small>${LS1(i)}</small><b>${EX.ans[i-1]}</b>${(EX.hard||[]).includes(i)?'<span class="lv" style="background:#ffb547"></span>':''}</button>`});$('g1').innerHTML=h}
  document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;wrong.has(i)?wrong.delete(i):wrong.add(i);LS.set('wrong',[...wrong]);grid()});
  $('cnt').textContent=`틀린 문제 ${wrong.size}개`;$('start').textContent=wrong.size?`틀린 문제 ${wrong.size}개 해설 시작`:'틀린 번호를 먼저 눌러 주세요';$('start').classList.toggle('dim',!wrong.size)}
 function show(v){['home','pick','pv'].forEach(x=>$(x).classList.toggle('hide',x!==v));if(v==='pick')grid();scrollTo(0,0)}
 function wlist(){return[...wrong].sort((a,b)=>a-b)}
 async function openQ(n){pause();$('pv').classList.remove('ended');hideSum();show('pv');$('board').classList.add('loading');
- let o;try{o=await loadQ(n)}catch(e){toast(n+'번 해설을 불러오지 못했어요');return}
+ let o;try{o=await loadQ(n)}catch(e){toast(LB(n)+'번 해설을 불러오지 못했어요');return}
  Q=o;QN=n;STEPS=o.steps;FLAT=[];STEPS.forEach((st,si)=>st.beats.forEach((b,bi)=>FLAT.push(Object.assign({si,bi,k:[],on:[]},b))));HL=o.hl||{};
- const lst=wlist();$('wq').innerHTML=(lst.includes(n)?lst:lst.concat([n]).sort((a,b)=>a-b)).map(x=>`<button class="${x===n?'on':''}" data-n="${x}">${x}</button>`).join('');$('wq').querySelectorAll('button').forEach(b=>b.onclick=()=>openQ(+b.dataset.n));
- $('pno').textContent=n;$('pttl').textContent=o.ttl;const i=lst.indexOf(n);$('pcount').textContent=(i>=0?`틀린 문제 ${i+1} / ${lst.length} · `:'')+`${o.pts}점 · ${o.lv}`;
+ const lst=wlist();$('wq').innerHTML=(lst.includes(n)?lst:lst.concat([n]).sort((a,b)=>a-b)).map(x=>`<button class="${x===n?'on':''}" data-n="${x}">${LS1(x)}</button>`).join('');$('wq').querySelectorAll('button').forEach(b=>b.onclick=()=>openQ(+b.dataset.n));
+ $('pno').textContent=LS1(n);$('pttl').textContent=o.ttl;const i=lst.indexOf(n);$('pcount').textContent=(i>=0?`틀린 문제 ${i+1} / ${lst.length} · `:'')+(typeof o.pts==='string'?`${o.pts} · ${o.lv}`:`${o.pts}점 · ${o.lv}`);
  $('qbox').innerHTML=fmtQ(o.q);$('qbox').classList.add('op');{const ls=matchMedia('(orientation:landscape) and (max-height:600px)').matches;$('pv').classList.remove('focus');$('pv').classList.toggle('peek',ls);$('qpeek').textContent=ls?'문제 ▴':'문제 ▾'}
  // 그림
  const pv=$('pv');if(o.fig){pv.classList.remove('nofig');const G=mkG();o.fig(G);const r=G.done();$('fg').innerHTML=r.svg;$('fsvg').setAttribute('viewBox',r.vb.join(' '))}else{pv.classList.add('nofig');$('fg').innerHTML=''}
  MK={};MKO={};FLAT.forEach((b,i)=>{(b.on||[]).forEach(m=>{if(MK[m]==null)MK[m]=i});(b.off||[]).forEach(m=>{if(MKO[m]==null)MKO[m]=i})});
  $('fig').classList.remove('big');$('zbtn').textContent='⤢ 크게';
  build();lastBeat=-1;cur=0;tIn=0;$('board').classList.remove('loading');
- $('endbar').querySelector('b').textContent=n+'번 해설 끝';
- const nx=lst.find(x=>x>n);$('nextq2').textContent=nx?`다음 틀린 문제 ${nx}번 →`:'문제 고르기로 →';$('nextq').textContent=$('nextq2').textContent;
+ $('endbar').querySelector('b').textContent=LB(n)+'번 해설 끝';
+ const nx=lst.find(x=>x>n);$('nextq2').textContent=nx?`다음 틀린 문제 ${LB(nx)}번 →`:'문제 고르기로 →';$('nextq').textContent=$('nextq2').textContent;
  seek(0);if(QS.get('auto'))play();
  // 다음 문제 미리 불러오기
  if(nx)loadQ(nx).catch(()=>{})}
@@ -147,7 +149,7 @@ function seek(i){$('pv').classList.remove('ended');cur=Math.max(0,Math.min(FLAT.
 function jumpStep(si){seek(FLAT.findIndex(f=>f.si===si));if(!playing)play()}
 function finish(){pause();heard.add(QN);LS.set('heard',[...heard]);
  $('fkey').innerHTML=(Q.key?`핵심: <b style="color:#f472b6">${pinsHTML(Q.key)}</b><br>`:'')+STEPS.filter(s=>s.pin).map((s,i)=>`${i+1}. ${pinsHTML(s.pin)}`).join('<br>')+`<br><b style="color:#ffd66b">정답: ${PON.EX.ans[QN-1]}</b>`;
- $('finh').textContent=QN+'번 해설 끝!';FLAT.forEach((x,i)=>$('l'+i).querySelectorAll('.tk').forEach(t=>t.classList.add('on')));userScroll=Date.now()+1e9;$('pv').classList.add('ended')}
+ $('finh').textContent=LB(QN)+'번 해설 끝!';FLAT.forEach((x,i)=>$('l'+i).querySelectorAll('.tk').forEach(t=>t.classList.add('on')));userScroll=Date.now()+1e9;$('pv').classList.add('ended')}
 function showSum(){$('fin').classList.remove('hide');try{$('finVid')&&$('finVid').play()}catch(e){}}
 function hideSum(){$('fin').classList.add('hide')}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('pv').appendChild(e);setTimeout(()=>e.remove(),1500)}
@@ -190,8 +192,8 @@ async function boot(){wire();
  if(!TID){showList();return}
  const me=ACC.get('me'),k=(me.keys||{})[TID];
  if(!k){location.replace('./');return}
- try{EXKEY=await aesKey(k);await loadEnc(BASE+'exam.js')}catch(e){
-  try{await refreshMe();EXKEY=await aesKey(ACC.get('me').keys[TID]);await loadEnc(BASE+'exam.js')}catch(e2){}}
+ setBase();try{EXKEY=await aesKey(k);await loadEnc(BASE+'exam.js')}catch(e){
+  try{await refreshMe();setBase();EXKEY=await aesKey(ACC.get('me').keys[TID]);await loadEnc(BASE+'exam.js')}catch(e2){}}
  if(!PON.EX){$('pwbox').innerHTML='<p class="muted">이 시험지를 열 수 없어요. 목록으로 돌아가 주세요.</p><a class="exa glass" href="./"><b>← 시험지 목록</b></a>';return}
  const EX=PON.EX;document.title='폴리ON · '+EX.title;$('extt').textContent=EX.title;$('exsub').textContent=EX.sub||'';$('htitle').textContent=EX.title;
  $('pwrow').classList.add('hide');$('pwlab').textContent=(me.own?'원장님 모드':me.n+' 학생')+' · 시험지를 채점한 뒤 시작해 주세요';$('go').textContent='시작';
@@ -207,6 +209,7 @@ const B64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const API='https://script.google.com/macros/s/AKfycbwukbVculTSgKeZLT5ywfU6JSwKrCEPkAdB-VgDcBOu9yYgh3sctJn0ShndnXDM0Xfx/exec';
 const GRADES=['중1','중2','중3','고1','고2','고3'];
 let EXKEY=null;
+function setBase(){const i=((ACC.get('me')||{}).info||{})[TID];if(i&&i.u&&/^\/pon\d{4}\/$/.test(i.u))BASE=i.u+TID+'/'}
 function devId(){let d=ACC.get('dev');if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);ACC.set('dev',d)}return d}
 async function aesKey(raw){return crypto.subtle.importKey('raw',B64(raw),'AES-GCM',false,['decrypt'])}
 async function decBuf(key,buf){const u=new Uint8Array(buf);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12)))}
@@ -214,12 +217,12 @@ async function loadEnc(path){if(!EXKEY)throw 'nokey';const r=await fetch(path.re
 async function api(o){const br=ACC.get('br')||{};const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({k:br.k||'',dev:devId()},o))});return r.json()}
 const lockMsg=r=>`5번 틀려서 잠시 잠겼어요. ${r.min||10}분 뒤에 다시 해 주세요`;
 const leftMsg=r=>r.left>0&&r.left<=3?` (${r.left}번 더 틀리면 10분 잠겨요)`:'';
-function saveMe(r){ACC.set('me',{id:r.id,n:r.n,g:r.g,tok:r.tok,keys:r.keys||{},wait:r.wait||{},wrong:r.wrong||{}})}
+function saveMe(r){ACC.set('me',{id:r.id,n:r.n,g:r.g,tok:r.tok,keys:r.keys||{},wait:r.wait||{},info:r.info||{},wrong:r.wrong||{}})}
 const when=t=>{const d=new Date(t),h=d.getHours(),m=d.getMinutes();return `${d.getMonth()+1}월 ${d.getDate()}일 ${h<12?'오전':'오후'} ${h%12||12}시${m?' '+m+'분':''}`};
 async function refreshMe(){const me=ACC.get('me'),br=ACC.get('br');if(!me)return;try{
- if(me.own){const r=await api({a:'okeys',vt:br.vt});if(r.ok){me.keys=r.keys;ACC.set('me',me)}else if(r.err==='vt'){ACC.del('me');ACC.del('br');location.replace('./')}return}
+ if(me.own){const r=await api({a:'okeys',vt:br.vt});if(r.ok){me.keys=r.keys;me.info=r.info||{};ACC.set('me',me);if(!TID)showList()}else if(r.err==='vt'){ACC.del('me');ACC.del('br');location.replace('./')}return}
  const r=await api({a:'me',id:me.id,tok:me.tok});
- if(r.ok){const was=JSON.stringify([me.keys,me.wait]);saveMe(r);const now=ACC.get('me');if(TID){if(!(now.keys||{})[TID])location.replace('./')}else if(was!==JSON.stringify([now.keys,now.wait]))showList()}else if(r.err==='key'){ACC.del('br');location.replace('./')}else if(r.err==='auth'||r.err==='blocked'||r.err==='left'){ACC.del('me');location.replace('./')}}catch(e){}}
+ if(r.ok){const was=JSON.stringify([me.keys,me.wait,me.info]);saveMe(r);const now=ACC.get('me');if(TID){if(!(now.keys||{})[TID])location.replace('./')}else if(was!==JSON.stringify([now.keys,now.wait,now.info]))showList()}else if(r.err==='key'){ACC.del('br');location.replace('./')}else if(r.err==='auth'||r.err==='blocked'||r.err==='left'){ACC.del('me');location.replace('./')}}catch(e){}}
 /* 예전 방식으로 들어와 있던 폰: 같은 폰이면 다시 넣지 않고 이어 줌 */
 async function moveOld(){const br=ACC.get('br'),me=ACC.get('me');if(!br||br.v===3)return true;
  if(!me||me.own||br.own){ACC.del('br');ACC.del('me');return true}
@@ -229,7 +232,7 @@ function meBar(){const me=ACC.get('me');if(me.own)return `<div class="mebar"><sp
 function bindLogout(){const b=$('logout');if(b)b.onclick=()=>{const own=(ACC.get('me')||{}).own;if(confirm(own?'원장님 모드에서 나갈까요?':'다른 학생으로 들어갈까요? (지금 기록은 그대로 남아요)')){ACC.del('me');if(own)ACC.del('br');location.replace('./')}}}
 async function showList(){
  try{await loadScript('exams.js')}catch(e){}
- const me=ACC.get('me'),keys=me.keys||{};const wait=me.wait||{},L=(PON.L||[]).filter(x=>keys[x.id]||x.id in wait);
+ const me=ACC.get('me'),keys=me.keys||{};const wait=me.wait||{},P0=PON.L||[],INF=me.info||{},L=P0.concat(Object.keys(INF).filter(i=>!P0.some(x=>x.id===i)).map(i=>({id:i,title:INF[i].t,sub:INF[i].s}))).filter(x=>keys[x.id]||x.id in wait);
  $('pwbox').innerHTML=meBar();bindLogout();
  if(me.own)$('pwbox').insertAdjacentHTML('beforeend','<p class="muted"><a href="report/" style="color:#9fb4ff;font-weight:800">← 학생 기록 화면으로</a></p>');
  $('exlist').innerHTML=L.map(x=>!keys[x.id]?`<div class="exa glass lk"><b>${esc(x.title)}</b><span>${wait[x.id]>Date.now()?when(wait[x.id])+'에 열려요':'시험이 끝나면 열려요'}</span></div>`:`<a class="exa glass" href="?t=${encodeURIComponent(x.id)}"><b>${esc(x.title)}</b><span>${esc(x.sub||'')}</span></a>`).join('')||`<p class="muted">${esc(me.g)} 학생이 볼 수 있는 해설이 아직 없어요.<br>선생님께 말씀해 주세요.</p>`}

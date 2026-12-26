@@ -81,6 +81,10 @@ input,select,button{font:inherit}
 .lk .ab{min-height:42px;font-weight:700}.lk .tm{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lk .tm input{border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;background:#fff;color:var(--ink)}
 .hb{white-space:nowrap}.hd .t2{white-space:nowrap}@media(max-width:560px){.hd .t1{display:none}.hd{gap:6px}.hd .t2{font-size:15px}.hb{padding:7px 7px;font-size:12px}}
 .brs{display:flex;gap:6px;margin-bottom:12px}.brs button{flex:1;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer}.brs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.who textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);resize:vertical}
+.who .wb{flex:1 1 100%;display:flex;flex-direction:column;gap:9px;border-top:1px solid #EEEBE3;padding-top:12px}.who .wl{font-size:13px;color:var(--muted)}.who .rw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.who select{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);max-width:100%}
+.row.wait{cursor:default;background:#FCFBF7}.gsec{font-size:12px;font-weight:700;color:var(--navy);margin:0 0 4px}
 .tag.hold{background:#FBE1DC;color:var(--alert)}
 </style></head>
 <body>
@@ -97,7 +101,7 @@ window.PON={list:a=>a.forEach(e=>EXT[e.id]=e)};
 function devId(){let d;try{d=JSON.parse(localStorage.getItem('ponacc-dev'))}catch(e){}if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem('ponacc-dev',JSON.stringify(d))}catch(e){}}return d}
 async function api(o){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({vt:(BR||{}).vt||'',dev:devId()},o))});return r.json()}
 /* 모든 해설 보기: 같은 비밀번호로 해설 화면까지 열어 줌 */
-function openAll(){try{localStorage.setItem('ponacc-br',JSON.stringify({v:3,own:1,b:BR.b,vt:BR.vt}));localStorage.setItem('ponacc-me',JSON.stringify({id:'owner',n:'원장님',g:'원장님 모드',own:1,tok:'',keys:D.keys||{},wrong:{}}))}catch(e){}location.href='../'}
+function openAll(){try{localStorage.setItem('ponacc-br',JSON.stringify({v:3,own:1,b:BR.b,vt:BR.vt}));localStorage.setItem('ponacc-me',JSON.stringify({id:'owner',n:'원장님',g:'원장님 모드',own:1,tok:'',keys:D.keys||{},info:D.info||{},wrong:{}}))}catch(e){}location.href='../'}
 function gate(msg){$('oa').hidden=$('rf').hidden=$('lo').hidden=true;$('ttl').textContent='학생 기록';
  $('app').innerHTML=`<div class="gate"><img src="../../assets/polly-on-teach.webp" alt="" style="width:86px"><h1>원장님 확인</h1><p>원장님 비밀번호를 넣어 주세요.<br>한 번 넣으면 이 기기에서는 다시 묻지 않아요.</p>
  <input class="in" id="vc" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="원장님 비밀번호"><button class="go" id="vgo">들어가기</button><div class="err" id="ve">${esc(msg||'')}</div></div>`;
@@ -121,11 +125,43 @@ function ago(t){if(!t)return '';const d=new Date(t),n=new Date(),m=Math.round((n
  const p=x=>('0'+x).slice(-2),hm=p(d.getHours())+':'+p(d.getMinutes());const dd=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
  return dd===0?'오늘 '+hm:dd===1?'어제 '+hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm}
 function mins(s){s=+s||0;return s<60?s+'초':Math.round(s/60)+'분'}
+/* 볼 학생 명단: ['고1|이름|학생ID'] — null 이면 학년 기준 */
+const whoL=()=>(D.who||{})[S.ex]||null;
+const whoE=x=>(whoL()||[]).find(e=>{const p=e.split('|');return p[2]?p[2]===x.id:(p[0]===x.g&&p[1]===x.n)});
+const pend=()=>(whoL()||[]).filter(e=>!D.students.some(x=>{const p=e.split('|');return p[2]?p[2]===x.id:(p[0]===x.g&&p[1]===x.n)})).map(e=>({e,g:e.split('|')[0],n:e.split('|')[1]}));
+const title=id=>(EXT[id]||(D.info||{})[id]&&{title:D.info[id].t}||{}).title||id;
+const secs=()=>((D.info||{})[S.ex]||{}).sec||null;
+/* 번호를 묶음(01 실력 등)으로 나눠 보여 줌 */
+function qs(a){const s=secs();if(!s)return a.join(', ');return s.map(([t,f,l])=>{const m=a.filter(q=>q>=f&&q<=l).map(q=>q-f+1);return m.length?t+' '+m.join(', '):''}).filter(Boolean).join(' · ')}
+function qn(q){const s=(secs()||[]).find(([t,f,l])=>q>=f&&q<=l);return s?s[0]+' '+(q-s[1]+1):q}
+function whoH(){if(!S.ex)return '';const L=whoL(),P=pend(),gr=(D.exams||{})[S.ex]||[],GS=['중1','중2','중3','고1','고2','고3'];
+ if(!S.wg)S.wg=gr[0]||'고1';
+ const oth=Object.keys(D.who||{}).filter(i=>i!==S.ex&&D.who[i].length),reg=D.students.filter(x=>x.g===S.wg&&x.st!=='퇴원'&&x.st!=='차단'&&!(L&&whoE(x)));
+ const t=L?[`지정한 학생 ${L.length}명만 볼 수 있음`,L.length?(P.length?`아직 등록 안 한 학생 ${P.length}명. 처음 들어오면 바로 보여요.`:'모두 등록했어요.'):'아직 아무도 없어요. 볼 학생을 넣어 주세요.']:[(gr.join('·')||'학년')+' 학생 모두 볼 수 있음','학생을 지정하면 그 학생에게만 보여요.'];
+ return `<div class="lk who"><div class="st"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div><button class="ab ${S.who?'':'pri'}" data-wh="open">${S.who?'닫기':'볼 학생 정하기'}</button>
+ ${S.who?`<div class="wb"><div class="wl">학년을 고르고 이름을 한 줄에 한 명씩 적어 주세요. 폴리ON에 아직 안 들어온 학생도 미리 넣을 수 있어요.</div>
+  <div class="chips">${GS.map(g=>`<button class="chip ${g===S.wg?'on':''}" data-wg="${g}">${g}</button>`).join('')}</div>
+  <textarea id="wt" aria-label="볼 학생 이름" placeholder="김하나&#10;이두리">${esc(S.wt||'')}</textarea>
+  ${reg.length?`<div class="wl">등록한 ${esc(S.wg)} 학생 (누르면 위에 적혀요)</div><div class="chips">${reg.map(x=>`<button class="chip" data-wn="${esc(x.n)}">${esc(x.n)}</button>`).join('')}</div>`:''}
+  <div class="rw"><button class="ab pri" data-wh="add">${esc(S.wg)} 명단에 넣기</button>${oth.length?`<select id="wo" aria-label="다른 시험지 명단">${oth.map(i=>`<option value="${esc(i)}">${esc(title(i))} (${D.who[i].length}명)</option>`).join('')}</select><button class="ab" data-wh="copy">이 명단 불러오기</button>`:''}${L?`<button class="ab dan" data-wh="grade">지정 취소 (${esc(gr.join('·'))} 모두에게)</button>`:''}</div></div>`:''}<span class="msg" id="whm"></span></div>`}
+function bindWho(){const T=$('wt'),say2=(t,bad)=>{const e=$('whm');if(e){e.textContent=t;e.style.color=bad?'var(--alert)':'var(--up)'}};if(T)T.oninput=()=>S.wt=T.value;
+ const send=async(o,done)=>{const ex=S.ex;document.querySelectorAll('.who button,[data-wd]').forEach(b=>b.disabled=true);say2('바꾸는 중…');const r=await api(Object.assign({a:'rset',op:'who',ex},o)).catch(()=>({}));
+  if(r.ok){D.who=D.who||{};if(r.who)D.who[ex]=r.who;else delete D.who[ex];if(done)done();render();const e=$('whm');if(e){e.textContent='저장했어요';e.style.color='var(--up)'}}else{render();const e=$('whm');if(e){e.textContent=r.err==='many'?'한 시험지에 200명까지 넣을 수 있어요':'저장하지 못했어요. 다시 눌러 주세요';e.style.color='var(--alert)'}}};
+ document.querySelectorAll('[data-wg]').forEach(b=>b.onclick=()=>{S.wg=b.dataset.wg;render()});
+ document.querySelectorAll('[data-wn]').forEach(b=>b.onclick=()=>{const a=(S.wt||'').split('\n').map(s=>s.trim()).filter(Boolean);if(a.indexOf(b.dataset.wn)<0)a.push(b.dataset.wn);S.wt=a.join('\n');$('wt').value=S.wt;b.classList.add('on')});
+ const sure=()=>whoL()||confirm('지금부터는 지정한 학생에게만 이 시험지가 보여요.\n지정하지 않은 학생에게는 안 보이게 돼요. 계속할까요?');
+ document.querySelectorAll('[data-wh]').forEach(b=>b.onclick=()=>{const m=b.dataset.wh;
+  if(m==='open'){S.who=!S.who;render();return}
+  if(m==='add'){const list=(S.wt||'').split(/[\n,，]+/).map(s=>s.trim()).filter(Boolean).map(s=>{const g=/^(중1|중2|중3|고1|고2|고3)\s*/.exec(s);return (g?g[1]:S.wg)+'|'+(g?s.slice(g[0].length):s).replace(/[\s|]+/g,'')}).filter(s=>s.split('|')[1]);
+   if(!list.length){say2('이름을 적어 주세요',1);return}if(sure())send({mode:'add',list},()=>S.wt='');return}
+  if(m==='copy'){const L=D.who[$('wo').value]||[];if(sure())send({mode:'add',list:L.map(e=>{const p=e.split('|'),x=p[2]&&D.students.find(s=>s.id===p[2]);return x?x.g+'|'+x.n:p[0]+'|'+p[1]})});return}
+  if(m==='grade'&&confirm('명단을 없애고 학년 전체에게 보이게 할까요?'))send({mode:'grade'})});
+ document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.wd,p=k.split('|');if(confirm(`${p[1]} 학생을 이 시험지 명단에서 뺄까요?\n이 시험지만 안 보이게 되고, 들은 기록은 남아요.`))send({mode:'del',k})})}
 function people(){const ex=exList().find(e=>e.id===S.ex)||{id:S.ex,n:30,g:''},grades=D.exams[S.ex]||[];
  return D.students.map(x=>{const logs=(D.logs[x.id+'|'+S.ex]||[]),m={};logs.forEach(l=>m[l.q]=l);
   const w=(D.wrong[x.g+'|'+x.n+'|'+S.ex])||[];let ok=0,mid=0;w.forEach(q=>{if(m[q]&&m[q].done)ok++;else if(m[q])mid++});
   const last=logs.reduce((a,l)=>Math.max(a,l.l||0),0),tot=logs.reduce((a,l)=>a+(l.sec||0),0);
-  const can=!grades.length||grades.indexOf(x.g)>=0||(x.see||'').split(/[ ,]+/).some(g=>grades.indexOf(g)>=0);
+  const can=whoL()?!!whoE(x):!grades.length||grades.indexOf(x.g)>=0||(x.see||'').split(/[ ,]+/).some(g=>grades.indexOf(g)>=0);
   const k=!w.length?'na':ok===w.length?'ok':(ok+mid)?'mid':'no';
   return Object.assign({},x,{m,w,ok,mid,last,tot,can,k,opened:logs.length})}).filter(x=>x.can)}
 function lockNow(){const L=(D.locks||{})[S.ex]||{o:0,at:0,no:[]};return Object.assign({},L,{open:!!(L.o||(L.at&&L.at<=Date.now()))})}
@@ -151,37 +187,40 @@ function render(){const ex=exList(),cur=ex.find(e=>e.id===S.ex)||{n:30},all=peop
  const inG=act.filter(x=>S.g==='전체'||x.g===S.g);
  const c={reg:inG.length,op:inG.filter(x=>x.opened).length,ok:inG.filter(x=>x.k==='ok').length,no:inG.filter(x=>x.k==='no'||x.k==='mid').length,na:inG.filter(x=>x.k==='na').length};
  let list=inG.filter(x=>!S.f||(S.f==='todo'?(x.k==='no'||x.k==='mid'):S.f==='ok'?x.k==='ok':S.f==='op'?x.opened:true)).filter(x=>!S.q||x.n.indexOf(S.q)>=0);
+ const PD=S.f?[]:pend().filter(p=>(S.g==='전체'||p.g===S.g)&&(!S.q||p.n.indexOf(S.q)>=0));
  const rank={no:0,mid:1,na:2,ok:3};list.sort((a,b)=>(a.st==='새 학생'?-1:0)-(b.st==='새 학생'?-1:0)||rank[a.k]-rank[b.k]||a.g.localeCompare(b.g,'ko')||a.n.localeCompare(b.n,'ko'));
  const card=(f,l,v,cls)=>`<button class="card ${cls||''} ${S.f===f?'on':''}" data-f="${f}"><div class="l">${l}</div><div class="v">${v}명</div></button>`;
- $('app').innerHTML=brBar()+`<div class="bar"><select id="ex">${ex.map(e=>`<option value="${esc(e.id)}" ${e.id===S.ex?'selected':''}>${esc((EXT[e.id]||{}).title||e.id)}</option>`).join('')}</select>
+ $('app').innerHTML=brBar()+`<div class="bar"><select id="ex">${ex.map(e=>`<option value="${esc(e.id)}" ${e.id===S.ex?'selected':''}>${esc(title(e.id))}</option>`).join('')}</select>
   <div class="chips">${gs.map(g=>`<button class="chip ${g===S.g?'on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>
- ${lockH()}
+ ${lockH()}${whoH()}
  <div class="cards">${card('','등록 학생',c.reg)}${card('op','해설 연 학생',c.op)}${card('ok','틀린 것 다 들음',c.ok)}${card('todo','아직 덜 들음',c.no,'red')}</div>
  <div class="tools"><input id="sq" placeholder="이름 찾기" value="${esc(S.q)}"><span class="note">${c.na?'번호 미입력 '+c.na+'명':''}</span></div>
  <div class="list"><div class="row head"><div>이름</div><div>틀린 문항</div><div>들은 정도</div><div>마지막 접속</div></div>
- ${list.length?list.map(x=>rowH(x,cur.n)).join(''):`<div class="empty">${act.length?'조건에 맞는 학생이 없어요':'아직 등록한 학생이 없어요.<br>학생이 폴리ON에서 처음 들어오면 여기에 나타나요.'}</div>`}</div>
+ ${list.length||PD.length?list.map(x=>rowH(x,cur.n)).join('')+PD.map(p=>`<div class="row wait"><div class="nm">${esc(p.n)}<small>${esc(p.g)}</small></div><div class="wq none">아직 등록 안 함</div><div class="pw"><button class="ab dan" data-wd="${esc(p.e)}">빼기</button></div><div class="last"></div></div>`).join(''):`<div class="empty">${act.length?'조건에 맞는 학생이 없어요':whoL()?'이 시험지를 볼 학생이 아직 없어요.<br>위의 [볼 학생 정하기]에서 넣어 주세요.':'아직 등록한 학생이 없어요.<br>학생이 폴리ON에서 처음 들어오면 여기에 나타나요.'}</div>`}</div>
  ${out.length?`<div class="sec" id="tgo">퇴원·차단 ${out.length}명 <span class="note">${S.showOut?'접기':'펼치기'}</span></div>${S.showOut?`<div class="list">${out.map(x=>rowH(x,cur.n)).join('')}</div>`:''}`:''}
  <div class="upd">${ago(D.at)} 기준 · 1분마다 자동으로 새로 불러와요</div>`;
- $('ex').onchange=e=>{S.ex=e.target.value;S.open={};S.pick=false;S.at='';render()};
+ $('ex').onchange=e=>{S.ex=e.target.value;S.open={};S.pick=false;S.at='';S.who=false;S.wt='';S.wg='';render()};
  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=b.dataset.g;render()});
  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.f=S.f===b.dataset.f?'':b.dataset.f;render()});
  $('sq').oninput=e=>{S.q=e.target.value.trim();const p=e.target.selectionStart;render();const i=$('sq');i.focus();i.setSelectionRange(p,p)};
  if($('tgo'))$('tgo').onclick=()=>{S.showOut=!S.showOut;render()};
  document.querySelectorAll('.row[data-id]').forEach(r=>r.onclick=e=>{if(e.target.closest('.det'))return;S.open[r.dataset.id]=!S.open[r.dataset.id];render()});
- bindDet();bindLock();bindBr()}
+ bindDet();bindLock();bindWho();bindBr()}
 function rowH(x,n){const pill=x.k==='na'?'<span class="pill p-na">번호 없음</span>':`<span class="pill p-${x.k==='ok'?'ok':x.k==='mid'?'mid':'no'}">${x.ok} / ${x.w.length}${x.k==='ok'?' ✔':''}</span>`;
  const tag=x.st==='새 학생'?'<span class="tag new">새 학생</span>':(x.st==='퇴원'||x.st==='차단')?`<span class="tag out">${esc(x.st)}</span>`:'';
  return `<div class="row" data-id="${esc(x.id)}"><div class="nm">${esc(x.n)}<small>${esc(x.g)}</small>${tag}${lockNow().no.indexOf(x.id)>=0?'<span class="tag hold">해설 잠금</span>':''}</div>
- <div class="wq ${x.w.length?'':'none'}">${x.w.length?x.w.join(', '):'틀린 번호 미입력'}</div><div class="pw">${pill}</div><div class="last">${x.last?ago(x.last):'들어온 적 없음'}</div></div>${S.open[x.id]?detH(x,n):''}`}
-function detH(x,n){let g='';for(let q=1;q<=n;q++){const l=x.m[q],w=x.w.indexOf(q)>=0;g+=`<div class="q ${w?'w':''} ${w&&l?(l.done?'ok':'mid'):''} ${!w&&l?'h':''}">${q}</div>`}
+ <div class="wq ${x.w.length?'':'none'}">${x.w.length?qs(x.w):'틀린 번호 미입력'}</div><div class="pw">${pill}</div><div class="last">${x.last?ago(x.last):'들어온 적 없음'}</div></div>${S.open[x.id]?detH(x,n):''}`}
+function detH(x,n){const cell=(q,t)=>{const l=x.m[q],w=x.w.indexOf(q)>=0;return `<div class="q ${w?'w':''} ${w&&l?(l.done?'ok':'mid'):''} ${!w&&l?'h':''}">${t}</div>`},SC=secs();
+ let g='';(SC||[['',1,n]]).forEach(([t,f,l])=>{let c='';for(let q=f;q<=l;q++)c+=cell(q,q-f+1);g+=(t?`<div class="gsec">${esc(t)}</div>`:'')+`<div class="grid">${c}</div>`});
  const logs=Object.values(x.m).sort((a,b)=>a.q-b.q);
- return `<div class="det" data-did="${esc(x.id)}"><div class="grid">${g}</div>
+ return `<div class="det" data-did="${esc(x.id)}">${g}
  <div class="legend">빨강 틀렸는데 안 들음 · 노랑 듣다 멈춤 · 초록 끝까지 들음 · 파랑 틀리지 않았는데 들음</div>
- ${logs.length?`<table class="qlog"><tr><th>문항</th><th>들은 시간</th><th>연 횟수</th><th>끝까지</th><th>마지막</th></tr>${logs.map(l=>`<tr><td>${l.q}번${x.w.indexOf(l.q)>=0?' (틀림)':''}</td><td>${mins(l.sec)}</td><td>${l.cnt||1}번</td><td>${l.done?'✔':(l.sts?Math.min(99,Math.round(l.st/l.sts*100))+'%':'-')}</td><td>${ago(l.l)}</td></tr>`).join('')}</table>`:'<div class="note" style="margin-bottom:10px">이 시험은 아직 들은 기록이 없어요.</div>'}
- <div class="wedit"><span class="note">틀린 번호</span><input data-w="${esc(x.id)}" value="${esc(x.w.join(', '))}" placeholder="예: 7, 15, 28" inputmode="numeric"><button class="ab pri" data-ws="${esc(x.id)}">저장</button></div>
+ ${logs.length?`<table class="qlog"><tr><th>문항</th><th>들은 시간</th><th>연 횟수</th><th>끝까지</th><th>마지막</th></tr>${logs.map(l=>`<tr><td>${esc(qn(l.q))}번${x.w.indexOf(l.q)>=0?' (틀림)':''}</td><td>${mins(l.sec)}</td><td>${l.cnt||1}번</td><td>${l.done?'✔':(l.sts?Math.min(99,Math.round(l.st/l.sts*100))+'%':'-')}</td><td>${ago(l.l)}</td></tr>`).join('')}</table>`:'<div class="note" style="margin-bottom:10px">이 시험은 아직 들은 기록이 없어요.</div>'}
+ <div class="wedit"><span class="note">틀린 번호</span><input data-w="${esc(x.id)}" value="${esc(x.w.join(', '))}" placeholder="예: 7, 15, 28" inputmode="numeric"><button class="ab pri" data-ws="${esc(x.id)}">저장</button></div>${SC?`<div class="note" style="margin:-2px 0 8px">차례대로 센 번호로 적어요: ${SC.map(([t,f,l])=>esc(t)+' = '+f+'~'+l).join(', ')}</div>`:''}
  <div class="acts">${x.st==='새 학생'?`<button class="ab pri" data-st="정상" data-sid="${esc(x.id)}">확인했어요</button>`:''}
  ${x.st==='퇴원'||x.st==='차단'?`<button class="ab pri" data-st="정상" data-sid="${esc(x.id)}">다시 쓰게 하기</button>`:`<button class="ab" data-st="퇴원" data-sid="${esc(x.id)}">퇴원</button><button class="ab dan" data-st="차단" data-sid="${esc(x.id)}">차단</button>`}
  ${lockNow().no.indexOf(x.id)>=0?`<button class="ab pri" data-hold="${esc(x.id)}" data-on="0">이 학생 잠금 풀기</button>`:`<button class="ab" data-hold="${esc(x.id)}" data-on="1">이 학생만 잠그기</button>`}
+ ${whoL()&&whoE(x)?`<button class="ab" data-wd="${esc(whoE(x))}">이 시험지 명단에서 빼기</button>`:''}
  <button class="ab dan" data-del="${esc(x.id)}">삭제</button>
  ${x.reg?`<button class="ab" data-rp="${esc(x.id)}">번호 잊음 → 다시 정하게</button>`:''}<span class="msg" id="m-${esc(x.id)}"></span></div>
  <div class="note" style="margin-top:8px">${esc(x.id)}${x.c?' · '+esc(x.c):''} · 해설 연 문항 ${logs.length}개 · 모두 ${mins(x.tot)}</div></div>`}
@@ -198,12 +237,12 @@ function bindDet(){
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const id=b.dataset.del,x=D.students.find(s=>s.id===id);
   if(!confirm(`${x.n} 학생을 지울까요?\n들은 기록과 틀린 번호도 함께 지워지고, 되돌릴 수 없어요.\n(그만둔 학생은 '퇴원'을 쓰세요)`))return;
   b.disabled=true;say(id,'지우는 중…');const r=await api({a:'rset',op:'delete',id}).catch(()=>({}));
-  if(r.ok){D.students=D.students.filter(s=>s.id!==id);delete S.open[id];render()}else{b.disabled=false;say(id,'지우지 못했어요',1)}});
+  if(r.ok){D.students=D.students.filter(s=>s.id!==id);if(D.who)for(const k in D.who)D.who[k]=D.who[k].filter(e=>e.split('|')[2]!==id);delete S.open[id];render()}else{b.disabled=false;say(id,'지우지 못했어요',1)}});
  document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rp,x=D.students.find(s=>s.id===id);
   if(!confirm(`${x.n} 학생의 4자리 번호를 지울까요?\n다음에 들어올 때 새 번호를 정하게 돼요.`))return;
   const r=await api({a:'rset',op:'resetpin',id}).catch(()=>({}));if(r.ok){x.reg=0;render();say(id,'이제 새 번호를 정할 수 있어요')}else say(id,'바꾸지 못했어요',1)})}
 $('oa').onclick=openAll;$('rf').onclick=()=>load();$('lo').onclick=()=>{if(confirm('이 기기에서 나갈까요? 다음에 비밀번호를 다시 넣어야 해요.')){LS.del('br');BR=null;try{if((JSON.parse(localStorage.getItem('ponacc-br'))||{}).own){localStorage.removeItem('ponacc-br');localStorage.removeItem('ponacc-me')}}catch(e){}gate()}};
-setInterval(()=>{if(BR&&!document.hidden&&!document.querySelector('.det input:focus,.lk input:focus'))load()},60000);
+setInterval(()=>{if(BR&&!document.hidden&&!document.querySelector('.det input:focus,.lk input:focus,.lk textarea:focus,.lk select:focus'))load()},60000);
 (async()=>{const s=document.createElement('script');s.src='../exams.js';document.head.appendChild(s);
  LS.del('vc');try{BR=JSON.parse(LS.get('br'))}catch(e){}if(BR&&BR.vt)return load(true);BR=null;gate()})();
 </script>

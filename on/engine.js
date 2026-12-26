@@ -24,7 +24,8 @@ function fmt(s,HL){s=MF(s);const toks=[];s=s.replace(/\[([^\]]+)\]/g,(m,k)=>{tok
  s=OV(s);
  return s.replace(/\u0001(\d+)\u0002/g,(m,i)=>{const k=toks[+i],h=HL&&HL[k],show=k.replace(/#\d*$/,'');const ov=/^[A-Z]{2}$/.test(show);const inner=OUT(MF(show),t=>ITV(t,1));return h?`<span class="sym ${ov?'ov':''}" data-k="${k}" style="--c:${C[h[1]]||h[1]}">${inner}</span>`:(ov?`<span class="ov2">${inner}</span>`:inner)})}
 const CHO=s=>s.replace(/<span class="ch">(.*?)<\/span>/,(m,c)=>'<span class="ch">'+c.split(/(?=[①②③④⑤])/).map(x=>`<span class="c1">${x.trim()}</span>`).join(' ')+'</span>');
-const fmtQ=s=>OUT(MF(CHO(s)+(s.includes('class="ch"')?'':'<span class="qsp"></span>')).replace(/~([A-Z]{2})/g,'<span class="ov2">$1</span>'),t=>ITV(t,0));
+const LMQ=s=>{let o='',i=0;for(;;){const m=/lim_\{[^{}]+\} \{/.exec(s.slice(i));if(!m)return o+s.slice(i);let j=i+m.index+m[0].length,d=1;while(j<s.length&&d>0){if(s[j]==='{')d++;if(s[j]==='}')d--;j++}o+=s.slice(i,i+m.index)+'<span class="c1">'+s.slice(i+m.index,j)+'</span>';i=j}};
+const fmtQ=s=>OUT(MF(CHO(LMQ(s))+(s.includes('class="ch"')?'':'<span class="qsp"></span>')).replace(/~([A-Z]{2})/g,'<span class="ov2">$1</span>'),t=>ITV(t,0));
 
 /* ── 그림 도구: 수학 좌표(위가 +y) → SVG ── */
 function mkG(){const g={pts:{},s:'',bb:[1e9,1e9,-1e9,-1e9],rot:0,sc:40,ox:0,oy:0};
@@ -109,7 +110,7 @@ async function openQ(n){pause();$('pv').classList.remove('ended');hideSum();show
 function goNext(){const nx=wlist().find(x=>x>QN);if(nx)openQ(nx);else{pause();show('pick')}}
 
 /* ── 판서 ── */
-function splitTop(L){const out=[];let c='',d=0;for(const ch of L){if('[{⟦'.includes(ch))d++;if(']}⟧'.includes(ch))d--;if(ch===' '&&d===0){if(c)out.push(c);c='';continue}c+=ch}if(c)out.push(c);return out}
+function splitTop(L){const out=[];let c='',d=0;for(const ch of L){if('[{⟦'.includes(ch))d++;if(']}⟧'.includes(ch))d--;if(ch===' '&&d===0&&!/(lim_\{[^{}]+\}|^∴)$/.test(c)){if(c)out.push(c);c='';continue}c+=ch}if(c)out.push(c);return out}
 function build(){let h='';STEPS.forEach((st,si)=>{h+=`<div class="sth" id="h${si}"><i>${si+1}</i>${st.t}</div>`;st.beats.forEach((b,bi)=>{const n=FLAT.findIndex(f=>f.si===si&&f.bi===bi);h+=`<div class="ln ${b.r?'r':''}" id="l${n}">${splitTop(b.L).map(t=>`<span class="tk">${fmt(t,HL)}</span>`).join(' ')}</div>`})});$('bs').innerHTML=h;$('bs').scrollTop=0;
  $('bs').querySelectorAll('.sym').forEach(e=>e.onclick=()=>{hl([e.dataset.k]);document.querySelectorAll('.sym').forEach(z=>z.classList.toggle('on',z.dataset.k===e.dataset.k))});
  $('prog').querySelectorAll('.dot').forEach(d=>d.remove());let p='';const tot=FLAT.length;STEPS.forEach((st,si)=>{const n=FLAT.findIndex(f=>f.si===si);p+=`<button class="dot" data-s="${si}" style="left:${(n/tot*100)+1.5}%">${si+1}</button>`});$('prog').insertAdjacentHTML('beforeend',p);

@@ -221,7 +221,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #spin{letter-spacing:.4em}
 .sgo{display:block;width:100%;height:54px;margin-top:10px;border-radius:16px;font-size:17px}
 .shint{margin:10px 0 0;font-size:12.5px;opacity:.65;text-align:center}
-.sask{margin-top:10px;padding:12px;border-radius:14px;background:rgba(59,91,255,.14);border:1px solid rgba(125,147,255,.35);font-size:14px;text-align:center;line-height:1.6}
+.sask .sin{margin:10px 0 0}.s2m{min-height:20px;margin-top:6px;font-size:14px;font-weight:700;color:#FFB4A8}.s2t{margin:2px 0 10px;font-size:14px;line-height:1.55;color:#FFE08A;font-weight:700}.sdone{text-align:center}.sdone p{margin:8px 0;font-size:15px;line-height:1.6}.sdone .big{font-size:52px;font-weight:800;letter-spacing:.18em;padding-left:.18em;line-height:1.2}.sask{margin-top:10px;padding:12px;border-radius:14px;background:rgba(59,91,255,.14);border:1px solid rgba(125,147,255,.35);font-size:14px;text-align:center;line-height:1.6}
 .sask .row{margin-top:8px}.sask .btnP{width:100%;height:46px;border-radius:12px;font-size:15px}
 .lnk{display:block;margin:10px auto 0;background:none;border:0;color:#9fb2ff;font-size:13px;text-decoration:underline}
 #pwmsg{min-height:18px;margin-top:8px;font-size:13.5px;color:#ffb3a3;text-align:center}
@@ -284,7 +284,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  <div class="spdm glass hide" id="spdm"></div>
  <div class="fin hide" id="fin"><div class="finb glass"><button class="finx" id="finx">✕</button><img id="finImg" src="polly/cheer_1.webp" alt=""><video class="vid" id="finVid" data-mp4="polly/cheer.mp4" data-webm="polly/cheer.webm" muted loop playsinline style="width:150px;height:150px;margin-top:-90px"></video><h3 id="finh">해설 끝!</h3><div class="key" id="fkey"></div><div class="fb"><button class="s" id="rew">처음부터 다시</button><button class="btnP" id="nextq">다음 →</button></div></div></div>
 </div>
-<script src="engine.js?v=1226f"></script>
+<script src="engine.js?v=1227a"></script>
 <script>(function(){var b=document.getElementById('fsb'),d=document,el=d.documentElement;if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return;b.style.display='';
 function on(){return d.fullscreenElement||d.webkitFullscreenElement}function upd(){b.textContent=on()?'⛶ 나가기':'⛶ 전체'}
 b.onclick=function(e){e.stopPropagation();try{if(on()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){b.textContent='⛶ 안 됨'})}}catch(x){b.textContent='⛶ 안 됨'}};

@@ -267,25 +267,35 @@ function gateUI(){
  const setG=g=>{G=g;box.querySelectorAll('.gbtns button').forEach(b=>b.classList.toggle('on',b.dataset.g===g))};setG(G);
  box.querySelectorAll('.gbtns button').forEach(b=>b.onclick=()=>setG(b.dataset.g));
  const msg=(t,opt)=>{$('pwmsg').textContent=t||'';$('sopt').innerHTML=opt||''};
- const send=async(reg)=>{const n=$('sname').value.replace(/\s+/g,''),p=$('spin').value.trim(),sc=$('sschool').value.replace(/\s+/g,'');
-  if(!G){msg('학년을 먼저 눌러 주세요');return}if(!n){msg('이름을 적어 주세요');return}if(!/^\d{4}$/.test(p)){msg('번호는 숫자 4자리예요');return}
-  if(mode==='school'&&!sc){msg('학교 이름을 적어 주세요');return}
+ const val=()=>({n:$('sname').value.replace(/\s+/g,''),p:$('spin').value.trim(),sc:$('sschool').value.replace(/\s+/g,'')});
+ const good=()=>{const {n,p,sc}=val();if(!G)msg('학년을 먼저 눌러 주세요');else if(!n)msg('이름을 적어 주세요');else if(!/^\d{4}$/.test(p))msg('번호는 숫자 4자리예요');else if(mode==='school'&&!sc)msg('학교 이름을 적어 주세요');else return true;return false};
+ /* 처음 등록: 번호를 한 번 더 넣어 같을 때만 등록 */
+ const ask=()=>{if(!good())return;const {n,sc}=val();
+  msg('',`<div class="sask"><b>${esc(G)} ${esc(n)}</b>${mode==='school'?` (${esc(sc)})`:''} 학생은 처음이네요.<br>내 번호로 쓸 4자리를 <b>한 번 더</b> 넣어 주세요.<input id="spin2" class="sin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="번호 4자리 다시" aria-label="번호 4자리 다시" autocomplete="off"><div class="s2m" id="s2m" role="alert"></div><p class="s2t">탭이나 다른 폰에서도 이 번호로 들어와요.<br>꼭 기억해 두세요.</p><div class="row"><button class="btnP" id="yreg">이 번호로 등록할게요</button></div></div>`);
+  const go=()=>{const b=$('spin2').value.trim();if(!/^\d{4}$/.test(b)){$('s2m').textContent='번호 4자리를 한 번 더 넣어 주세요';$('spin2').focus();return}
+   if(b!==$('spin').value.trim()){$('s2m').textContent='두 번호가 달라요. 위 칸부터 다시 넣어 주세요';$('spin').value='';$('spin2').value='';$('spin').focus();return}send(true)};
+  $('yreg').onclick=go;$('spin2').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('spin2').focus({preventScroll:true});$('sopt').scrollIntoView({block:'center'})};
+ const done=r=>{const p=val().p;box.innerHTML=`<div class="sdone"><label>${esc(r.n)} 학생, 등록됐어요!</label><p>내 번호</p><div class="big">${esc(p)}</div><p>탭이나 다른 폰에서도 이 번호로 들어와요.<br>화면을 캡처해 두면 좋아요.</p><button class="btnP sgo" id="sok">기억했어요</button></div>`;$('sok').onclick=()=>location.replace('./')};
+ const send=async(reg)=>{if(!good())return;const {n,p,sc}=val();
   msg('확인 중…');$('sgo').disabled=true;let r;
   try{r=await api({a:'login',g:G,n:n,p:p,reg:reg?1:0,school:mode==='school'?sc:''})}catch(e){$('sgo').disabled=false;msg('연결이 안 돼요. 잠시 후 다시 눌러 주세요');return}
   $('sgo').disabled=false;
-  if(r.ok){ACC.set('lastg',G);saveMe(r);if(r.first)alert(r.n+' 학생, 등록됐어요!\n번호 '+p+'을(를) 꼭 기억해 두세요.');location.replace('./');return}
+  if(r.ok){ACC.set('lastg',G);saveMe(r);if(r.first)done(r);else location.replace('./');return}
   const e=r.err;
   if(e==='locked'){msg(lockMsg(r));return}
   if(e==='key'){ACC.del('br');gateUI();$('pwmsg').textContent='지점 비밀번호가 바뀌었어요. 새 비밀번호를 넣어 주세요';return}
-  if(e==='notfound'){msg('',`<div class="sask"><b>${esc(G)} ${esc(n)}</b> 학생은 처음이네요.<br>이 번호로 등록할까요?<div class="row"><button class="btnP" id="yreg">네, 등록할게요</button></div></div>`);$('yreg').onclick=()=>send(true);return}
-  if(e==='pin'){msg('번호가 맞지 않아요.'+leftMsg(r),`<button class="lnk" id="dup">저는 처음이에요 (이름만 같은 친구가 있어요)</button>`);$('dup').onclick=()=>{mode='school';$('sschool').classList.remove('hide');$('sgo').textContent='등록하기';$('sgo').onclick=()=>send(true);msg('학교 이름을 적고 새 번호 4자리를 정해 주세요')};return}
-  if(e==='exists'){mode='school';$('sschool').classList.remove('hide');$('sgo').textContent='등록하기';$('sgo').onclick=()=>send(true);msg(mode==='school'&&sc?'같은 학교·같은 이름이 이미 있어요. 선생님께 말씀해 주세요':'같은 이름이 이미 있어요. 학교 이름을 함께 적어 주세요');return}
+  if(e==='notfound'){ask();return}
+  if(e==='pin'){msg('번호가 맞지 않아요.'+leftMsg(r),`<button class="lnk" id="dup">저는 처음이에요 (이름만 같은 친구가 있어요)</button>`);$('dup').onclick=()=>{mode='school';$('sschool').classList.remove('hide');$('sgo').textContent='등록하기';$('sgo').onclick=ask;msg('학교 이름을 적고 새 번호 4자리를 정해 주세요')};return}
+  if(e==='exists'){mode='school';$('sschool').classList.remove('hide');$('sgo').textContent='등록하기';$('sgo').onclick=ask;msg(mode==='school'&&sc?'같은 학교·같은 이름이 이미 있어요. 선생님께 말씀해 주세요':'같은 이름이 이미 있어요. 학교 이름을 함께 적어 주세요');return}
   if(e==='samepin'){msg('같은 이름 친구와 번호가 겹쳐요. 다른 번호를 정해 주세요');return}
   if(e==='devused'){msg('이 폰은 이미 '+(r.who||'다른 이름')+' 이름으로 등록되어 있어요. 선생님께 말씀해 주세요');return}
   if(e==='blocked'){msg('이용이 막혀 있어요. 선생님께 말씀해 주세요');return}
   if(e==='left'){msg('지금은 들어올 수 없어요. 선생님께 말씀해 주세요');return}
   msg('잠시 후 다시 눌러 주세요 ('+e+')')};
- $('sgo').onclick=()=>send(false);$('spin').addEventListener('keydown',e=>{if(e.key==='Enter')$('sgo').click()});
+ $('sgo').onclick=()=>send(false);
+ /* 확인 칸이 떠 있을 때 이름·학년·학교를 바꾸면 처음부터 다시 */
+ const back=()=>{if($('spin2'))msg('')};['sname','sschool'].forEach(k=>$(k).addEventListener('input',back));box.querySelectorAll('.gbtns button').forEach(b=>b.addEventListener('click',back));
+ $('spin').addEventListener('keydown',e=>{if(e.key==='Enter')$('sgo').click()});
  box.insertAdjacentHTML('beforeend',`<button class="lnk" id="brreset">지점을 잘못 골랐어요</button>`);$('brreset').onclick=()=>{ACC.del('br');gateUI()}}
 
 /* 들은 기록 보내기 */

@@ -84,7 +84,7 @@ input,select,button{font:inherit}
 .who textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);resize:vertical}
 .who .wb{flex:1 1 100%;display:flex;flex-direction:column;gap:9px;border-top:1px solid #EEEBE3;padding-top:12px}.who .wl{font-size:13px;color:var(--muted)}.who .rw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .who select{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);max-width:100%}
-.row.wait{cursor:default;background:#FCFBF7}.gsec{font-size:12px;font-weight:700;color:var(--navy);margin:0 0 4px}
+.row.wait{cursor:default;background:#FCFBF7}.row.ask{display:flex;flex-wrap:wrap}.row.ask .wq,.row.ask .last{display:none}.gsec{font-size:12px;font-weight:700;color:var(--navy);margin:0 0 4px}
 .tag.hold{background:#FBE1DC;color:var(--alert)}
 </style></head>
 <body>
@@ -134,6 +134,8 @@ const secs=()=>((D.info||{})[S.ex]||{}).sec||null;
 /* 번호를 묶음(01 실력 등)으로 나눠 보여 줌 */
 function qs(a){const s=secs();if(!s)return a.join(', ');return s.map(([t,f,l])=>{const m=a.filter(q=>q>=f&&q<=l).map(q=>q-f+1);return m.length?t+' '+m.join(', '):''}).filter(Boolean).join(' · ')}
 function qn(q){const s=(secs()||[]).find(([t,f,l])=>q>=f&&q<=l);return s?s[0]+' '+(q-s[1]+1):q}
+/* 빼기·처음 지정은 화면 안에서 한 번 더 물음(창을 띄우지 않음) */
+const delH=k=>S.wd===k?`<span class="note">이 시험지만 안 보여요. 기록은 남아요</span> <button class="ab dan" data-wy="${esc(k)}">네, 뺄게요</button> <button class="ab" data-wx="1">취소</button>`:'';
 function whoH(){if(!S.ex)return '';const L=whoL(),P=pend(),gr=(D.exams||{})[S.ex]||[],GS=['중1','중2','중3','고1','고2','고3'];
  if(!S.wg)S.wg=gr[0]||'고1';
  const oth=Object.keys(D.who||{}).filter(i=>i!==S.ex&&D.who[i].length),reg=D.students.filter(x=>x.g===S.wg&&x.st!=='퇴원'&&x.st!=='차단'&&!(L&&whoE(x)));
@@ -143,20 +145,25 @@ function whoH(){if(!S.ex)return '';const L=whoL(),P=pend(),gr=(D.exams||{})[S.ex
   <div class="chips">${GS.map(g=>`<button class="chip ${g===S.wg?'on':''}" data-wg="${g}">${g}</button>`).join('')}</div>
   <textarea id="wt" aria-label="볼 학생 이름" placeholder="김하나&#10;이두리">${esc(S.wt||'')}</textarea>
   ${reg.length?`<div class="wl">등록한 ${esc(S.wg)} 학생 (누르면 위에 적혀요)</div><div class="chips">${reg.map(x=>`<button class="chip" data-wn="${esc(x.n)}">${esc(x.n)}</button>`).join('')}</div>`:''}
-  <div class="rw"><button class="ab pri" data-wh="add">${esc(S.wg)} 명단에 넣기</button>${oth.length?`<select id="wo" aria-label="다른 시험지 명단">${oth.map(i=>`<option value="${esc(i)}">${esc(title(i))} (${D.who[i].length}명)</option>`).join('')}</select><button class="ab" data-wh="copy">이 명단 불러오기</button>`:''}${L?`<button class="ab dan" data-wh="grade">지정 취소 (${esc(gr.join('·'))} 모두에게)</button>`:''}</div></div>`:''}<span class="msg" id="whm"></span></div>`}
+  <div class="rw"><button class="ab pri" data-wh="add">${esc(S.wg)} 명단에 넣기</button>${oth.length?`<select id="wo" aria-label="다른 시험지 명단">${oth.map(i=>`<option value="${esc(i)}">${esc(title(i))} (${D.who[i].length}명)</option>`).join('')}</select><button class="ab" data-wh="copy">이 명단 불러오기</button>`:''}${L?`<button class="ab dan" data-wh="grade">지정 취소 (${esc(gr.join('·'))} 모두에게)</button>`:''}</div>
+  ${S.sure?`<div class="rw"><span>지금부터는 <b>지정한 학생에게만</b> 이 시험지가 보여요. 계속할까요?</span><button class="ab pri" data-sy="1">네, 지정할게요</button><button class="ab" data-sx="1">취소</button></div>`:''}</div>`:''}<span class="msg" id="whm"></span></div>`}
 function bindWho(){const T=$('wt'),say2=(t,bad)=>{const e=$('whm');if(e){e.textContent=t;e.style.color=bad?'var(--alert)':'var(--up)'}};if(T)T.oninput=()=>S.wt=T.value;
- const send=async(o,done)=>{const ex=S.ex;document.querySelectorAll('.who button,[data-wd]').forEach(b=>b.disabled=true);say2('바꾸는 중…');const r=await api(Object.assign({a:'rset',op:'who',ex},o)).catch(()=>({}));
+ const send=async(o,done)=>{const ex=S.ex;document.querySelectorAll('.who button,[data-wd],[data-wy]').forEach(b=>b.disabled=true);say2('바꾸는 중…');const r=await api(Object.assign({a:'rset',op:'who',ex},o)).catch(()=>({}));
   if(r.ok){D.who=D.who||{};if(r.who)D.who[ex]=r.who;else delete D.who[ex];if(done)done();render();const e=$('whm');if(e){e.textContent='저장했어요';e.style.color='var(--up)'}}else{render();const e=$('whm');if(e){e.textContent=r.err==='many'?'한 시험지에 200명까지 넣을 수 있어요':'저장하지 못했어요. 다시 눌러 주세요';e.style.color='var(--alert)'}}};
  document.querySelectorAll('[data-wg]').forEach(b=>b.onclick=()=>{S.wg=b.dataset.wg;render()});
  document.querySelectorAll('[data-wn]').forEach(b=>b.onclick=()=>{const a=(S.wt||'').split('\n').map(s=>s.trim()).filter(Boolean);if(a.indexOf(b.dataset.wn)<0)a.push(b.dataset.wn);S.wt=a.join('\n');$('wt').value=S.wt;b.classList.add('on')});
- const sure=()=>whoL()||confirm('지금부터는 지정한 학생에게만 이 시험지가 보여요.\n지정하지 않은 학생에게는 안 보이게 돼요. 계속할까요?');
+ const start=(o,done)=>{if(whoL())return send(o,done);S.sure={o,done};render()};
+ document.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{const q=S.sure;S.sure=null;if(q)send(q.o,q.done)});
+ document.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{S.sure=null;render()});
  document.querySelectorAll('[data-wh]').forEach(b=>b.onclick=()=>{const m=b.dataset.wh;
-  if(m==='open'){S.who=!S.who;render();return}
+  if(m==='open'){S.who=!S.who;S.sure=null;render();return}
   if(m==='add'){const list=(S.wt||'').split(/[\n,，]+/).map(s=>s.trim()).filter(Boolean).map(s=>{const g=/^(중1|중2|중3|고1|고2|고3)\s*/.exec(s);return (g?g[1]:S.wg)+'|'+(g?s.slice(g[0].length):s).replace(/[\s|]+/g,'')}).filter(s=>s.split('|')[1]);
-   if(!list.length){say2('이름을 적어 주세요',1);return}if(sure())send({mode:'add',list},()=>S.wt='');return}
-  if(m==='copy'){const L=D.who[$('wo').value]||[];if(sure())send({mode:'add',list:L.map(e=>{const p=e.split('|'),x=p[2]&&D.students.find(s=>s.id===p[2]);return x?x.g+'|'+x.n:p[0]+'|'+p[1]})});return}
+   if(!list.length){say2('이름을 적어 주세요',1);return}start({mode:'add',list},()=>S.wt='');return}
+  if(m==='copy'){const L=D.who[$('wo').value]||[];start({mode:'add',list:L.map(e=>{const p=e.split('|'),x=p[2]&&D.students.find(s=>s.id===p[2]);return x?x.g+'|'+x.n:p[0]+'|'+p[1]})});return}
   if(m==='grade'&&confirm('명단을 없애고 학년 전체에게 보이게 할까요?'))send({mode:'grade'})});
- document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.wd,p=k.split('|');if(confirm(`${p[1]} 학생을 이 시험지 명단에서 뺄까요?\n이 시험지만 안 보이게 되고, 들은 기록은 남아요.`))send({mode:'del',k})})}
+ document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.wd=b.dataset.wd;render()});
+ document.querySelectorAll('[data-wy]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.wy;S.wd='';send({mode:'del',k})});
+ document.querySelectorAll('[data-wx]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.wd='';render()})}
 function people(){const ex=exList().find(e=>e.id===S.ex)||{id:S.ex,n:30,g:''},grades=D.exams[S.ex]||[];
  return D.students.map(x=>{const logs=(D.logs[x.id+'|'+S.ex]||[]),m={};logs.forEach(l=>m[l.q]=l);
   const w=(D.wrong[x.g+'|'+x.n+'|'+S.ex])||[];let ok=0,mid=0;w.forEach(q=>{if(m[q]&&m[q].done)ok++;else if(m[q])mid++});
@@ -196,10 +203,10 @@ function render(){const ex=exList(),cur=ex.find(e=>e.id===S.ex)||{n:30},all=peop
  <div class="cards">${card('','등록 학생',c.reg)}${card('op','해설 연 학생',c.op)}${card('ok','틀린 것 다 들음',c.ok)}${card('todo','아직 덜 들음',c.no,'red')}</div>
  <div class="tools"><input id="sq" placeholder="이름 찾기" value="${esc(S.q)}"><span class="note">${c.na?'번호 미입력 '+c.na+'명':''}</span></div>
  <div class="list"><div class="row head"><div>이름</div><div>틀린 문항</div><div>들은 정도</div><div>마지막 접속</div></div>
- ${list.length||PD.length?list.map(x=>rowH(x,cur.n)).join('')+PD.map(p=>`<div class="row wait"><div class="nm">${esc(p.n)}<small>${esc(p.g)}</small></div><div class="wq none">아직 등록 안 함</div><div class="pw"><button class="ab dan" data-wd="${esc(p.e)}">빼기</button></div><div class="last"></div></div>`).join(''):`<div class="empty">${act.length?'조건에 맞는 학생이 없어요':whoL()?'이 시험지를 볼 학생이 아직 없어요.<br>위의 [볼 학생 정하기]에서 넣어 주세요.':'아직 등록한 학생이 없어요.<br>학생이 폴리ON에서 처음 들어오면 여기에 나타나요.'}</div>`}</div>
+ ${list.length||PD.length?list.map(x=>rowH(x,cur.n)).join('')+PD.map(p=>`<div class="row wait ${S.wd===p.e?'ask':''}"><div class="nm">${esc(p.n)}<small>${esc(p.g)}</small></div><div class="wq none">아직 등록 안 함</div><div class="pw">${delH(p.e)||`<button class="ab dan" data-wd="${esc(p.e)}">빼기</button>`}</div><div class="last"></div></div>`).join(''):`<div class="empty">${act.length?'조건에 맞는 학생이 없어요':whoL()?'이 시험지를 볼 학생이 아직 없어요.<br>위의 [볼 학생 정하기]에서 넣어 주세요.':'아직 등록한 학생이 없어요.<br>학생이 폴리ON에서 처음 들어오면 여기에 나타나요.'}</div>`}</div>
  ${out.length?`<div class="sec" id="tgo">퇴원·차단 ${out.length}명 <span class="note">${S.showOut?'접기':'펼치기'}</span></div>${S.showOut?`<div class="list">${out.map(x=>rowH(x,cur.n)).join('')}</div>`:''}`:''}
  <div class="upd">${ago(D.at)} 기준 · 1분마다 자동으로 새로 불러와요</div>`;
- $('ex').onchange=e=>{S.ex=e.target.value;S.open={};S.pick=false;S.at='';S.who=false;S.wt='';S.wg='';render()};
+ $('ex').onchange=e=>{S.ex=e.target.value;S.open={};S.pick=false;S.at='';S.who=false;S.wt='';S.wg='';S.wd='';S.sure=null;render()};
  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=b.dataset.g;render()});
  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.f=S.f===b.dataset.f?'':b.dataset.f;render()});
  $('sq').oninput=e=>{S.q=e.target.value.trim();const p=e.target.selectionStart;render();const i=$('sq');i.focus();i.setSelectionRange(p,p)};
@@ -220,7 +227,7 @@ function detH(x,n){const cell=(q,t)=>{const l=x.m[q],w=x.w.indexOf(q)>=0;return 
  <div class="acts">${x.st==='새 학생'?`<button class="ab pri" data-st="정상" data-sid="${esc(x.id)}">확인했어요</button>`:''}
  ${x.st==='퇴원'||x.st==='차단'?`<button class="ab pri" data-st="정상" data-sid="${esc(x.id)}">다시 쓰게 하기</button>`:`<button class="ab" data-st="퇴원" data-sid="${esc(x.id)}">퇴원</button><button class="ab dan" data-st="차단" data-sid="${esc(x.id)}">차단</button>`}
  ${lockNow().no.indexOf(x.id)>=0?`<button class="ab pri" data-hold="${esc(x.id)}" data-on="0">이 학생 잠금 풀기</button>`:`<button class="ab" data-hold="${esc(x.id)}" data-on="1">이 학생만 잠그기</button>`}
- ${whoL()&&whoE(x)?`<button class="ab" data-wd="${esc(whoE(x))}">이 시험지 명단에서 빼기</button>`:''}
+ ${whoL()&&whoE(x)?delH(whoE(x))||`<button class="ab" data-wd="${esc(whoE(x))}">이 시험지 명단에서 빼기</button>`:''}
  <button class="ab dan" data-del="${esc(x.id)}">삭제</button>
  ${x.reg?`<button class="ab" data-rp="${esc(x.id)}">번호 잊음 → 다시 정하게</button>`:''}<span class="msg" id="m-${esc(x.id)}"></span></div>
  <div class="note" style="margin-top:8px">${esc(x.id)}${x.c?' · '+esc(x.c):''} · 해설 연 문항 ${logs.length}개 · 모두 ${mins(x.tot)}</div></div>`}

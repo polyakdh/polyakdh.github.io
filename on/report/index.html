@@ -120,7 +120,8 @@ async function load(first){const vt=BR.vt;$('rf').innerHTML='<span class="spin">
  catch(e){if(first&&BR&&BR.vt===vt){$('app').innerHTML=brBar()+'<div class="empty">기록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</div>';$('rf').hidden=$('lo').hidden=false;bindBr()}}
  finally{$('rf').textContent='새로고침'}}
 function exList(){const o=[];String(D.exlist||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>{const [id,n,g]=s.split(':');o.push({id,n:+n||30,g:g||''})});
- Object.keys(D.exams||{}).forEach(id=>{if(!o.find(e=>e.id===id))o.push({id,n:30,g:''})});return o}
+ Object.keys(D.exams||{}).forEach(id=>{if(!o.find(e=>e.id===id))o.push({id,n:30,g:''})});
+ return o.map((e,i)=>({e,i})).sort((a,b)=>upOf(b.e.id).localeCompare(upOf(a.e.id))||b.i-a.i).map(x=>x.e)}
 function ago(t){if(!t)return '';const d=new Date(t),n=new Date(),m=Math.round((n-d)/60000);if(m<1)return '방금';if(m<60)return m+'분 전';
  const p=x=>('0'+x).slice(-2),hm=p(d.getHours())+':'+p(d.getMinutes());const dd=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
  return dd===0?'오늘 '+hm:dd===1?'어제 '+hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm}
@@ -130,6 +131,9 @@ const whoL=()=>(D.who||{})[S.ex]||null;
 const whoE=x=>(whoL()||[]).find(e=>{const p=e.split('|');return p[2]?p[2]===x.id:(p[0]===x.g&&p[1]===x.n)});
 const pend=()=>(whoL()||[]).filter(e=>!D.students.some(x=>{const p=e.split('|');return p[2]?p[2]===x.id:(p[0]===x.g&&p[1]===x.n)})).map(e=>({e,g:e.split('|')[0],n:e.split('|')[1]}));
 const title=id=>(EXT[id]||(D.info||{})[id]&&{title:D.info[id].t}||{}).title||id;
+/* 처음 올린 날 'YYYY-MM-DD HH:mm' → 12월 26일 올림 (지난해 것은 연도까지) */
+const upD=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?(+m[1]===new Date().getFullYear()?'':m[1]+'년 ')+(+m[2])+'월 '+(+m[3])+'일 올림':''};
+const upOf=id=>((D.info||{})[id]||{}).d||'';
 const secs=()=>((D.info||{})[S.ex]||{}).sec||null;
 /* 번호를 묶음(01 실력 등)으로 나눠 보여 줌 */
 function qs(a){const s=secs();if(!s)return a.join(', ');return s.map(([t,f,l])=>{const m=a.filter(q=>q>=f&&q<=l).map(q=>q-f+1);return m.length?t+' '+m.join(', '):''}).filter(Boolean).join(' · ')}
@@ -197,7 +201,7 @@ function render(){const ex=exList(),cur=ex.find(e=>e.id===S.ex)||{n:30},all=peop
  const PD=S.f?[]:pend().filter(p=>(S.g==='전체'||p.g===S.g)&&(!S.q||p.n.indexOf(S.q)>=0));
  const rank={no:0,mid:1,na:2,ok:3};list.sort((a,b)=>(a.st==='새 학생'?-1:0)-(b.st==='새 학생'?-1:0)||rank[a.k]-rank[b.k]||a.g.localeCompare(b.g,'ko')||a.n.localeCompare(b.n,'ko'));
  const card=(f,l,v,cls)=>`<button class="card ${cls||''} ${S.f===f?'on':''}" data-f="${f}"><div class="l">${l}</div><div class="v">${v}명</div></button>`;
- $('app').innerHTML=brBar()+`<div class="bar"><select id="ex">${ex.map(e=>`<option value="${esc(e.id)}" ${e.id===S.ex?'selected':''}>${esc(title(e.id))}</option>`).join('')}</select>
+ $('app').innerHTML=brBar()+`<div class="bar"><select id="ex">${ex.map(e=>`<option value="${esc(e.id)}" ${e.id===S.ex?'selected':''}>${esc(title(e.id)+(upOf(e.id)?' · '+upD(upOf(e.id)):''))}</option>`).join('')}</select>
   <div class="chips">${gs.map(g=>`<button class="chip ${g===S.g?'on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>
  ${lockH()}${whoH()}
  <div class="cards">${card('','등록 학생',c.reg)}${card('op','해설 연 학생',c.op)}${card('ok','틀린 것 다 들음',c.ok)}${card('todo','아직 덜 들음',c.no,'red')}</div>

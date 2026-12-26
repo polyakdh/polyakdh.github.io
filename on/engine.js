@@ -230,12 +230,14 @@ async function moveOld(){const br=ACC.get('br'),me=ACC.get('me');if(!br||br.v===
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function meBar(){const me=ACC.get('me');if(me.own)return `<div class="mebar"><span>🔑 <b>원장님 모드</b> · 모든 시험지 · 기록 안 남음</span><button id="logout">나가기</button></div>`;return `<div class="mebar"><span>👤 <b>${esc(me.n)}</b> · ${esc(me.g)}</span><button id="logout">다른 학생으로</button></div>`}
 function bindLogout(){const b=$('logout');if(b)b.onclick=()=>{const own=(ACC.get('me')||{}).own;if(confirm(own?'원장님 모드에서 나갈까요?':'다른 학생으로 들어갈까요? (지금 기록은 그대로 남아요)')){ACC.del('me');if(own)ACC.del('br');location.replace('./')}}}
+/* 처음 올린 날 'YYYY-MM-DD HH:mm' → 12월 26일 올림 (지난해 것은 연도까지) */
+const upD=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?(+m[1]===new Date().getFullYear()?'':m[1]+'년 ')+(+m[2])+'월 '+(+m[3])+'일 올림':''};
 async function showList(){
  try{await loadScript('exams.js')}catch(e){}
- const me=ACC.get('me'),keys=me.keys||{};const wait=me.wait||{},P0=PON.L||[],INF=me.info||{},L=P0.concat(Object.keys(INF).filter(i=>!P0.some(x=>x.id===i)).map(i=>({id:i,title:INF[i].t,sub:INF[i].s}))).filter(x=>keys[x.id]||x.id in wait);
+ const me=ACC.get('me'),keys=me.keys||{};const wait=me.wait||{},P0=PON.L||[],INF=me.info||{},L=P0.concat(Object.keys(INF).filter(i=>!P0.some(x=>x.id===i)).map(i=>({id:i,title:INF[i].t,sub:INF[i].s}))).filter(x=>keys[x.id]||x.id in wait).map((x,i)=>({x,i,d:(INF[x.id]||{}).d||''})).sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i).map(o=>Object.assign({},o.x,{up:upD(o.d)}));
  $('pwbox').innerHTML=meBar();bindLogout();
  if(me.own)$('pwbox').insertAdjacentHTML('beforeend','<p class="muted"><a href="report/" style="color:#9fb4ff;font-weight:800">← 학생 기록 화면으로</a></p>');
- $('exlist').innerHTML=L.map(x=>!keys[x.id]?`<div class="exa glass lk"><b>${esc(x.title)}</b><span>${wait[x.id]>Date.now()?when(wait[x.id])+'에 열려요':'시험이 끝나면 열려요'}</span></div>`:`<a class="exa glass" href="?t=${encodeURIComponent(x.id)}"><b>${esc(x.title)}</b><span>${esc(x.sub||'')}</span></a>`).join('')||`<p class="muted">${esc(me.g)} 학생이 볼 수 있는 해설이 아직 없어요.<br>선생님께 말씀해 주세요.</p>`}
+ $('exlist').innerHTML=L.map(x=>!keys[x.id]?`<div class="exa glass lk"><b>${esc(x.title)}</b><span>${wait[x.id]>Date.now()?when(wait[x.id])+'에 열려요':'시험이 끝나면 열려요'}</span>${x.up?`<small class="up">${x.up}</small>`:''}</div>`:`<a class="exa glass" href="?t=${encodeURIComponent(x.id)}"><b>${esc(x.title)}</b><span>${esc(x.sub||'')}</span>${x.up?`<small class="up">${x.up}</small>`:''}</a>`).join('')||`<p class="muted">${esc(me.g)} 학생이 볼 수 있는 해설이 아직 없어요.<br>선생님께 말씀해 주세요.</p>`}
 
 /* 입장 화면 */
 function gateUI(){

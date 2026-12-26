@@ -12,17 +12,19 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 function loadQ(n){if(PON.Q[n])return Promise.resolve(PON.Q[n]);return new Promise((ok,no)=>{(W[n]=W[n]||[]).push(ok);loadEnc(BASE+'q'+String(n).padStart(2,'0')+'.js').catch(()=>no(n))})}
 
 /* ── 수식 표기 ── */
-const MF=s=>{let p;do{p=s;s=s.replace(/∑_\{([^{}]+)\}\^\{([^{}]+)\}/g,'<span class="sg"><span class="sgt">$2</span><span class="sgm">∑</span><span class="sgb">$1</span></span>').replace(/\^\{([^{}]+)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]+)\}/g,'<sub>$1</sub>').replace(/√\[([0-9a-z]+)\]\{([^{}|]+)\}/g,'<span class="rt rn"><span class="ri">$1</span><svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5L3 11L6.2 19.3L10 0.7"/></svg><span class="rad">$2</span></span>').replace(/√\{([^{}|]+)\}/g,'<span class="rt"><svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5L3 11L6.2 19.3L10 0.7"/></svg><span class="rad">$1</span></span>').replace(/\{([^{}|]+)\|([^{}|]+)\}/g,'<span class="fr"><span class="nu">$1</span><span class="de">$2</span></span>')}while(s!==p);return s};
+const MF=s=>{let p;do{p=s;s=s.replace(/lim_\{([^{}]+)\}/g,'<span class="sg lm"><span class="lmw">lim</span><span class="sgb">$1</span></span>').replace(/∑_\{([^{}]+)\}\^\{([^{}]+)\}/g,'<span class="sg"><span class="sgt">$2</span><span class="sgm">∑</span><span class="sgb">$1</span></span>').replace(/\^\{([^{}]+)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]+)\}/g,'<sub>$1</sub>').replace(/√\[([0-9a-z]+)\]\{([^{}|]+)\}/g,'<span class="rt rn"><span class="ri">$1</span><svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5L3 11L6.2 19.3L10 0.7"/></svg><span class="rad">$2</span></span>').replace(/√\{([^{}|]+)\}/g,'<span class="rt"><svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 12.5L3 11L6.2 19.3L10 0.7"/></svg><span class="rad">$1</span></span>').replace(/\{([^{}|]+)\|([^{}|]+)\}/g,'<span class="fr"><span class="nu">$1</span><span class="de">$2</span></span>')}while(s!==p);
+ return s.replace(/⟦([^⟦⟧]*)⟧/g,(m,c)=>`<span class="cs"><svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M9 1Q5 1 5 9V41Q5 50 1 50Q5 50 5 59V91Q5 99 9 99"/></svg><span class="csr">${c.split('¦').map(x=>`<span>${x.trim()}</span>`).join('')}</span></span>`).replace(/′/g,'<span class="pm">′</span>').replace(/∣/g,'|').replace(/⦃/g,'{').replace(/⦄/g,'}')};
 const NOIT=new Set(['cm','km','mm','cos','sin','tan','kg','mL','log','lim','max','min']);
 const ITV=(t,cls)=>t.replace(/(^|[^A-Za-z])([a-z]{1,3})(?![A-Za-z])/g,(m,a,w)=>NOIT.has(w)?m:a+(cls?`<span class="v">${w}</span>`:`<i>${w}</i>`));
-const OUT=(s,f)=>s.split(/(<[^>]+>)/).map((p,i)=>i%2?p:f(p)).join('');
+const OUT=(s,f)=>s.split(/(<\/?[a-zA-Z][^>]*>)/).map((p,i)=>i%2?p:f(p)).join('');
 const OV=s=>OUT(s,t=>t.replace(/(^|[^A-Za-z△∠□])([A-Z]{2})(?![A-Za-z(])/g,'$1<span class="ov2">$2</span>'));
 function fmt(s,HL){s=MF(s);const toks=[];s=s.replace(/\[([^\]]+)\]/g,(m,k)=>{toks.push(k);return '\u0001'+(toks.length-1)+'\u0002'});
  s=OUT(s,t=>ITV(t,1));
  s=OUT(s,t=>t.replace(/([가-힣][가-힣 ,·]*[가-힣]|[가-힣])/g,'<span class="k">$1</span>'));
  s=OV(s);
  return s.replace(/\u0001(\d+)\u0002/g,(m,i)=>{const k=toks[+i],h=HL&&HL[k],show=k.replace(/#\d*$/,'');const ov=/^[A-Z]{2}$/.test(show);const inner=OUT(MF(show),t=>ITV(t,1));return h?`<span class="sym ${ov?'ov':''}" data-k="${k}" style="--c:${C[h[1]]||h[1]}">${inner}</span>`:(ov?`<span class="ov2">${inner}</span>`:inner)})}
-const fmtQ=s=>OUT(MF(s).replace(/~([A-Z]{2})/g,'<span class="ov2">$1</span>'),t=>ITV(t,0));
+const CHO=s=>s.replace(/<span class="ch">(.*?)<\/span>/,(m,c)=>'<span class="ch">'+c.split(/(?=[①②③④⑤])/).map(x=>`<span class="c1">${x.trim()}</span>`).join(' ')+'</span>');
+const fmtQ=s=>OUT(MF(CHO(s)+(s.includes('class="ch"')?'':'<span class="qsp"></span>')).replace(/~([A-Z]{2})/g,'<span class="ov2">$1</span>'),t=>ITV(t,0));
 
 /* ── 그림 도구: 수학 좌표(위가 +y) → SVG ── */
 function mkG(){const g={pts:{},s:'',bb:[1e9,1e9,-1e9,-1e9],rot:0,sc:40,ox:0,oy:0};
@@ -107,7 +109,7 @@ async function openQ(n){pause();$('pv').classList.remove('ended');hideSum();show
 function goNext(){const nx=wlist().find(x=>x>QN);if(nx)openQ(nx);else{pause();show('pick')}}
 
 /* ── 판서 ── */
-function splitTop(L){const out=[];let c='',d=0;for(const ch of L){if('[{'.includes(ch))d++;if(']}'.includes(ch))d--;if(ch===' '&&d===0){if(c)out.push(c);c='';continue}c+=ch}if(c)out.push(c);return out}
+function splitTop(L){const out=[];let c='',d=0;for(const ch of L){if('[{⟦'.includes(ch))d++;if(']}⟧'.includes(ch))d--;if(ch===' '&&d===0){if(c)out.push(c);c='';continue}c+=ch}if(c)out.push(c);return out}
 function build(){let h='';STEPS.forEach((st,si)=>{h+=`<div class="sth" id="h${si}"><i>${si+1}</i>${st.t}</div>`;st.beats.forEach((b,bi)=>{const n=FLAT.findIndex(f=>f.si===si&&f.bi===bi);h+=`<div class="ln ${b.r?'r':''}" id="l${n}">${splitTop(b.L).map(t=>`<span class="tk">${fmt(t,HL)}</span>`).join(' ')}</div>`})});$('bs').innerHTML=h;$('bs').scrollTop=0;
  $('bs').querySelectorAll('.sym').forEach(e=>e.onclick=()=>{hl([e.dataset.k]);document.querySelectorAll('.sym').forEach(z=>z.classList.toggle('on',z.dataset.k===e.dataset.k))});
  $('prog').querySelectorAll('.dot').forEach(d=>d.remove());let p='';const tot=FLAT.length;STEPS.forEach((st,si)=>{const n=FLAT.findIndex(f=>f.si===si);p+=`<button class="dot" data-s="${si}" style="left:${(n/tot*100)+1.5}%">${si+1}</button>`});$('prog').insertAdjacentHTML('beforeend',p);
@@ -135,7 +137,7 @@ function render(){if(!FLAT.length)return;const b=FLAT[cur];const d=dur(b);
  FLAT.forEach((x,i)=>{const tks=$('l'+i).querySelectorAll('.tk');if(i!==cur){tks.forEach(t=>t.classList.toggle('on',i<cur));return}let tot=0;const w=[...tks].map(t=>{const n=Math.max(1,t.textContent.length);tot+=n;return n});let acc=0;tks.forEach((t,j)=>{t.classList.toggle('on',f>=acc/tot*0.98);acc+=w[j]})});
  $('pfl').style.width=((cur+Math.min(1,tIn/d))/FLAT.length*100)+'%';
  $('prog').querySelectorAll('.dot').forEach(dd=>{const s=+dd.dataset.s;dd.classList.toggle('on',s===b.si);dd.classList.toggle('pass',s<b.si)});
- const bs=$('bs'),el=$('l'+cur);let want=el.offsetTop+el.offsetHeight-bs.clientHeight*0.62;if(want<=0)want=0;else{const ls=[...bs.querySelectorAll('.sth,.ln')];const k=ls.filter(x=>x.offsetTop<=want).length-1;const pr=ls[k-1];want=pr?pr.offsetTop+pr.offsetHeight+1:0}if(Math.abs(bs.scrollTop-want)>4&&!userScroll)bs.scrollTop=want;
+ const bs=$('bs'),el=$('l'+cur);let want=el.offsetTop+el.offsetHeight-bs.clientHeight*0.62;if(want<=0)want=0;else{const ls=[...bs.querySelectorAll('.sth,.ln')];const k=ls.filter(x=>x.offsetTop<=want).length-1;const pr=ls[k-1];want=pr?pr.offsetTop+pr.offsetHeight+1:0}want=Math.max(want,Math.min(el.offsetTop-4,el.offsetTop+el.offsetHeight+10-bs.clientHeight));if(Math.abs(bs.scrollTop-want)>4&&!userScroll)bs.scrollTop=want;
  const mm=$('mm');mm.style.top=(bs.scrollTop/bs.scrollHeight*100)+'%';mm.style.height=Math.max(8,bs.clientHeight/bs.scrollHeight*100)+'%'}
 function pinsHTML(p){return OUT(OV(MF(p)),t=>ITV(t,0))}
 function enter(){const b=FLAT[cur];if(lastBeat===cur)return;lastBeat=cur;try{AU.pause();AUW=0;if(hasAU(cur))auSet(cur)}catch(e){}hl(b.k);$('cap').innerHTML=pinsHTML(b.s).replace(/<span class="ov2">([A-Z]{2})<\/span>/g,'$1');
@@ -151,7 +153,7 @@ function seek(i){$('pv').classList.remove('ended');cur=Math.max(0,Math.min(FLAT.
 function jumpStep(si){seek(FLAT.findIndex(f=>f.si===si));if(!playing)play()}
 function finish(){pause();heard.add(QN);LS.set('heard',[...heard]);
  $('fkey').innerHTML=(Q.key?`핵심: <b style="color:#f472b6">${pinsHTML(Q.key)}</b><br>`:'')+STEPS.filter(s=>s.pin).map((s,i)=>`${i+1}. ${pinsHTML(s.pin)}`).join('<br>')+`<br><b style="color:#ffd66b">정답: ${PON.EX.ans[QN-1]}</b>`;
- $('finh').textContent=LBS(QN)+'번 해설 끝!';FLAT.forEach((x,i)=>$('l'+i).querySelectorAll('.tk').forEach(t=>t.classList.add('on')));userScroll=Date.now()+1e9;$('pv').classList.add('ended')}
+ $('finh').textContent=LBS(QN)+'번 해설 끝!';FLAT.forEach((x,i)=>$('l'+i).querySelectorAll('.tk').forEach(t=>t.classList.add('on')));userScroll=Date.now()+1e9;$('pv').classList.add('ended');const qn=QN,go=()=>{if(QN!==qn||!$('pv').classList.contains('ended'))return;const bs=$('bs'),el=$('l'+(FLAT.length-1));if(el)bs.scrollTop=Math.max(0,el.offsetTop+el.offsetHeight+12-bs.clientHeight)};go();setTimeout(go,400)}
 function showSum(){$('fin').classList.remove('hide');try{$('finVid')&&$('finVid').play()}catch(e){}}
 function hideSum(){$('fin').classList.add('hide')}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('pv').appendChild(e);setTimeout(()=>e.remove(),1500)}
@@ -176,6 +178,7 @@ function wire(){
  $('nextq2').onclick=goNext;$('nextq').onclick=()=>{hideSum();goNext()};
  $('bs').addEventListener('wheel',()=>{userScroll=Date.now()},{passive:true});$('bs').addEventListener('touchmove',()=>{userScroll=Date.now()},{passive:true});
  setInterval(()=>{if(userScroll&&Date.now()-userScroll>2500)userScroll=0},500);
+ if(window.ResizeObserver)new ResizeObserver(()=>{if(FLAT.length&&!$('pv').classList.contains('hide'))render()}).observe($('bs'));
  $('bs').addEventListener('scroll',()=>{const bs=$('bs'),mm=$('mm');bs.classList.toggle('fadetop',bs.scrollTop>6);mm.style.top=(bs.scrollTop/bs.scrollHeight*100)+'%'});
  // 설정
  const pv=$('pv'),m=$('setm');let fz=+(LSG.get('fz')||.85),cap=LSG.get('cap');if(cap===null)cap=1;

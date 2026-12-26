@@ -79,6 +79,8 @@ function mkG(){const g={pts:{},s:'',bb:[1e9,1e9,-1e9,-1e9],rot:0,sc:40,ox:0,oy:0
 /* ── 화면 ── */
 let Q=null,QN=0,STEPS=[],FLAT=[],HL={},MK={},MKO={};
 let wrong=new Set(),heard=new Set();
+/* 짧은 이름: '지수·로그함수 실력 01' → '실력 01' */
+const LBS=n=>String(LB(n)).split(' ').slice(-2).join(' ');
 const LB=n=>{const E=PON.EX;return E&&E.lab2?E.lab2[n-1]:n},LS1=n=>{const E=PON.EX;return E&&E.lab?E.lab[n-1]:n};
 function grid(){const EX=PON.EX;const ch=EX.choice||21;[['g1',1,ch],['g2',ch+1,EX.n]].forEach(([id,a,b])=>{let h='';for(let i=a;i<=b;i++)h+=`<button class="q ${wrong.has(i)?'x':''} ${heard.has(i)?'done':''}" data-i="${i}"><small>${i}</small><b>${EX.ans[i-1]}</b>${(EX.hard||[]).includes(i)?'<span class="lv" style="background:#ffb547"></span>':''}</button>`;$(id).innerHTML=h});
  if(EX.secs){$('s1').textContent='틀린 번호를 눌러 주세요';$('s2').parentNode.classList.add('hide');$('g2').innerHTML='';let h='';EX.secs.forEach(c=>{h+=`<div class="gh">${c.t}</div>`;for(let i=c.a;i<=c.b;i++)h+=`<button class="q ${wrong.has(i)?'x':''} ${heard.has(i)?'done':''}" data-i="${i}"><small>${LS1(i)}</small><b>${EX.ans[i-1]}</b>${(EX.hard||[]).includes(i)?'<span class="lv" style="background:#ffb547"></span>':''}</button>`});$('g1').innerHTML=h}
@@ -97,8 +99,8 @@ async function openQ(n){pause();$('pv').classList.remove('ended');hideSum();show
  MK={};MKO={};FLAT.forEach((b,i)=>{(b.on||[]).forEach(m=>{if(MK[m]==null)MK[m]=i});(b.off||[]).forEach(m=>{if(MKO[m]==null)MKO[m]=i})});
  $('fig').classList.remove('big');$('zbtn').textContent='⤢ 크게';
  build();lastBeat=-1;cur=0;tIn=0;$('board').classList.remove('loading');
- $('endbar').querySelector('b').textContent=LB(n)+'번 해설 끝';
- const nx=lst.find(x=>x>n);$('nextq2').textContent=nx?`다음 틀린 문제 ${LB(nx)}번 →`:'문제 고르기로 →';$('nextq').textContent=$('nextq2').textContent;
+ $('endbar').querySelector('b').textContent=LBS(n)+'번 해설 끝';
+ const nx=lst.find(x=>x>n);$('nextq2').textContent=nx?(PON.EX.lab2?`다음 ${LBS(nx)}번 →`:`다음 틀린 문제 ${nx}번 →`):'문제 고르기로 →';$('nextq').textContent=$('nextq2').textContent;
  seek(0);if(QS.get('auto'))play();
  // 다음 문제 미리 불러오기
  if(nx)loadQ(nx).catch(()=>{})}
@@ -149,7 +151,7 @@ function seek(i){$('pv').classList.remove('ended');cur=Math.max(0,Math.min(FLAT.
 function jumpStep(si){seek(FLAT.findIndex(f=>f.si===si));if(!playing)play()}
 function finish(){pause();heard.add(QN);LS.set('heard',[...heard]);
  $('fkey').innerHTML=(Q.key?`핵심: <b style="color:#f472b6">${pinsHTML(Q.key)}</b><br>`:'')+STEPS.filter(s=>s.pin).map((s,i)=>`${i+1}. ${pinsHTML(s.pin)}`).join('<br>')+`<br><b style="color:#ffd66b">정답: ${PON.EX.ans[QN-1]}</b>`;
- $('finh').textContent=LB(QN)+'번 해설 끝!';FLAT.forEach((x,i)=>$('l'+i).querySelectorAll('.tk').forEach(t=>t.classList.add('on')));userScroll=Date.now()+1e9;$('pv').classList.add('ended')}
+ $('finh').textContent=LBS(QN)+'번 해설 끝!';FLAT.forEach((x,i)=>$('l'+i).querySelectorAll('.tk').forEach(t=>t.classList.add('on')));userScroll=Date.now()+1e9;$('pv').classList.add('ended')}
 function showSum(){$('fin').classList.remove('hide');try{$('finVid')&&$('finVid').play()}catch(e){}}
 function hideSum(){$('fin').classList.add('hide')}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('pv').appendChild(e);setTimeout(()=>e.remove(),1500)}

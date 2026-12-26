@@ -167,8 +167,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (orientation:landscape) and (max-height:600px){.fig.big{inset:0!important;padding:6px 10px}.fig.big #fsvg{height:auto}.fig.big .pins{max-height:30%;overflow:auto}}
 @media (min-width:1000px){.fig.big{inset:0!important}}
 .endbar{display:none;margin:8px 12px 0;min-height:58px;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:rgba(20,27,69,.96);border:1px solid rgba(140,160,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.45);animation:pi .35s}
-.endbar img{width:40px;height:40px;object-fit:contain;margin-top:-14px}.endbar b{flex:1;font-size:14px;font-weight:900}
-.endbar button{height:38px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:800}.endbar button#sumbtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.endbar img{width:40px;height:40px;object-fit:contain;margin-top:-14px}.endbar b{flex:1;min-width:0;font-size:14px;font-weight:900;word-break:keep-all;line-height:1.3}@media (max-width:420px){.endbar img{display:none}.endbar{padding-left:14px}}
+.endbar button{flex:none;white-space:nowrap;height:38px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:800}.endbar button#sumbtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
 .finx{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);font-weight:800}
 .finb{position:relative}
 @media (orientation:landscape) and (max-height:600px){.endbar{grid-column:1;grid-row:3;margin:6px 0 8px 10px;min-height:0}.endbar img{display:none}}
@@ -284,7 +284,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  <div class="spdm glass hide" id="spdm"></div>
  <div class="fin hide" id="fin"><div class="finb glass"><button class="finx" id="finx">✕</button><img id="finImg" src="polly/cheer_1.webp" alt=""><video class="vid" id="finVid" data-mp4="polly/cheer.mp4" data-webm="polly/cheer.webm" muted loop playsinline style="width:150px;height:150px;margin-top:-90px"></video><h3 id="finh">해설 끝!</h3><div class="key" id="fkey"></div><div class="fb"><button class="s" id="rew">처음부터 다시</button><button class="btnP" id="nextq">다음 →</button></div></div></div>
 </div>
-<script src="engine.js?v=1226c"></script>
+<script src="engine.js?v=1226d"></script>
 <script>(function(){var b=document.getElementById('fsb'),d=document,el=d.documentElement;if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return;b.style.display='';
 function on(){return d.fullscreenElement||d.webkitFullscreenElement}function upd(){b.textContent=on()?'⛶ 나가기':'⛶ 전체'}
 b.onclick=function(e){e.stopPropagation();try{if(on()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){b.textContent='⛶ 안 됨'})}}catch(x){b.textContent='⛶ 안 됨'}};
